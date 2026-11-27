@@ -505,7 +505,8 @@ setInterval(tickMarkTimes, 60 * 1000);
 
 // 這間公司底下看得到的標記（客戶進度＋公司與選項），紅點用。月度進度只看本月。
 function companyMarks(company) {
-  const marks = [company['修改標記'], company['月度待辦標記'], company['記事本標記'],
+  // 舊版每間公司各有記事本（company['記事本標記']），現在改成共用一本，畫面上看不到了不算進來
+  const marks = [company['修改標記'], company['月度待辦標記'],
     ...Object.values(((company['月度進度標記'] || {})[currentMonthKey()]) || {})];
   ['選項', '截止日期', '催件紀錄'].forEach(key => (company[key] || []).forEach(item => marks.push(item['修改標記'])));
   return marks.filter(Boolean);
@@ -529,11 +530,11 @@ function resolveMarkRef(ref) {
   const [kind, id, companyId] = ref.split(':');
   if (kind === 'todo') return [state.todos.find(t => t.id === id), '修改標記'];
   if (kind === 'intro') return [state.settings, '開頭本文標記'];
+  if (kind === 'note') return [state.settings, '記事本標記'];
   const company = companyId ? findCompany(companyId) : selectedCompany();
   if (!company) return [null, ''];
   if (kind === 'company') return [company, '修改標記'];
   if (kind === 'monthly-list') return [company, '月度待辦標記'];
-  if (kind === 'note') return [company, '記事本標記'];
   if (kind === 'monthly') return [((company['月度進度標記'] || {})[currentMonthKey()]) || null, (company['月度待辦'] || [])[+id]];
   if (kind === 'option') return [(company['選項'] || [])[+id], '修改標記'];
   if (kind === 'deadline') return [(company['截止日期'] || []).find(d => d.id === id), '修改標記'];
@@ -1035,17 +1036,8 @@ function renderProgress() {
         </div>`).join('')
     : '<p class="empty">還沒有催件紀錄</p>';
 
-  // 記事本：每間公司一份自由文字，記目前做到哪裡（跟電腦版一樣存在公司物件的「記事本」）。
-  // 離開輸入框就自動存（data-change），按鈕是讓她安心用的
   return `
     ${companyPickerHtml()}
-    <section class="card">
-      <h2 class="card-title">📝 記事本（目前的進度）</h2>
-      <textarea id="note-input" class="textarea" style="min-height:110px" data-company="${esc(company.id)}" data-change="save-note"
-        placeholder="例如：11 月發票已收齊，等客戶回傳扣繳憑單">${esc(company['記事本'] || '')}</textarea>
-      <button class="btn primary" style="margin-top:8px" data-action="save-note">儲存記事本</button>
-      ${markHtml(company['記事本標記'], `note::${company.id}`)}
-    </section>
     <section class="card">
       <h2 class="card-title">📋 本月待辦（${monthKey}）
         <button class="btn small" data-action="manage-monthly">管理項目</button>
@@ -1102,6 +1094,28 @@ function buildOutput() {
       .replaceAll('{星期}', weekdayOf(m, d));
   }
   return option['內容'] || '';
+}
+
+// 共用記事本的文字（跟電腦版 shared_note_text 一樣）：存在 settings['記事本']，跟著 settings 同步。
+// 還沒存過就把舊版各公司記事本合在一起給她看，她改過一次才存成共用的；只顯示不寫回，兩邊不會搶著搬
+function sharedNoteText() {
+  if ('記事本' in state.settings) return state.settings['記事本'] || '';
+  return state.companies
+    .filter(c => (c['記事本'] || '').trim())
+    .map(c => `【${companyLabel(c)}】\n${c['記事本'].trim()}`)
+    .join('\n\n');
+}
+
+// 記事本分頁：全部共用一本，隨手記，不分公司。離開輸入框就自動存（data-change），按鈕是讓她安心用的
+function renderNote() {
+  return `
+    <section class="card">
+      <h2 class="card-title">📝 記事本（想到什麼就記下來）</h2>
+      <textarea id="note-input" class="textarea note-textarea" data-change="save-note"
+        placeholder="隨手記，例如：下週一要打電話給王小姐">${esc(sharedNoteText())}</textarea>
+      <button class="btn primary" style="margin-top:8px" data-action="save-note">儲存記事本</button>
+      ${markHtml(state.settings['記事本標記'], 'note')}
+    </section>`;
 }
 
 function renderGenerate() {
@@ -2097,16 +2111,14 @@ document.addEventListener('click', e => {
   if (el && actions[el.dataset.action]) actions[el.dataset.action](el, e);
 });
 
-// 客戶記事本。quiet：離開輸入框自動存（change 事件），沒改就不做事，也不整頁重畫——
+// 共用記事本。quiet：離開輸入框自動存（change 事件），沒改就不做事，也不整頁重畫——
 // 她可能是點了別的按鈕才離開輸入框，這時重畫會把那個按鈕換掉，點擊就不見了
 function saveNote(el, quiet) {
-  const company = findCompany(el.dataset.company);
-  if (!company) return;
   const text = el.value;
-  const changed = text !== (company['記事本'] || '');
+  const changed = text !== sharedNoteText();
   if (changed) {
-    company['記事本'] = text;
-    company['記事本標記'] = newMark();
+    state.settings['記事本'] = text;
+    state.settings['記事本標記'] = newMark();
     save();
   }
   el.defaultValue = text;   // render() 用 defaultValue 判斷有沒有還沒存的修改
@@ -2212,6 +2224,7 @@ const TAB_SUBTITLES = {
   todo: '今天也辛苦了～焙子陪你 🐹',
   calendar: '這個月有什麼事 📆',
   progress: '看看每間公司的進度 📊',
+  note: '想到什麼就記下來 📝',
   generate: '挑一間公司開始吧 💌',
   manage: '公司與回覆選項 ⚙️',
 };
@@ -2256,7 +2269,8 @@ const DISCLAIMER_VERSION = 1;
 const WELCOME_INTRO = [
   ['每日待辦', '記下今天要做的事，開機時提醒你'],
   ['行事曆', '待辦和各公司的截止日期排在月曆上，過完的日子會蓋上焙子印章'],
-  ['客戶進度', '每間公司的記事本，和每個月的待辦、截止日期、催件紀錄'],
+  ['客戶進度', '每間公司每個月的待辦、截止日期、催件紀錄'],
+  ['記事本', '想到什麼就隨手記下來，手機電腦都看得到'],
   ['產生文字', '一鍵產生要傳給客戶的 LINE 訊息'],
   ['手機、電腦自動同步', '在哪邊改，另一邊都會更新，誰改的也看得到'],
 ];
@@ -2310,11 +2324,15 @@ const TUTORIAL_SECTIONS = [
     '電腦版有獨立的「桌面行事曆」視窗，開機會自動出現，不想要可以在行事曆分頁取消勾選']],
   ['📊', '客戶進度', [
     '先選一間公司（電腦在左邊清單，手機點最上面的公司名稱）',
-    '記事本：隨手記這間公司目前做到哪裡，離開輸入框就會自動存',
     '本月待辦：每個月固定要做的事，按「管理項目」設定，做完就勾',
     '截止日期：選日期、輸入標題、按「新增」，完成就勾',
     '催件紀錄：聯絡過客戶就記一筆，會自動記下時間',
   ], []],
+  ['📝', '記事本', [
+    '一本全部共用的記事本，想到什麼就隨手記，不用先選公司',
+    '離開輸入框就會自動存，也可以按「儲存記事本」',
+    '手機和電腦看到的是同一本',
+  ], ['以前每間公司分開的記事，已經自動合併進來，前面會標公司名稱']],
   ['✏️', '產生文字', [
     '選公司，再選一個回覆選項',
     '可勾選清單：勾要跟客戶要的項目；取件提醒：選取件日期；問候語也可以換',
@@ -2452,15 +2470,15 @@ function renderSetup() {
 
 function render() {
   const view = $('#view');
-  const renderers = { overview: renderOverview, todo: renderTodo, calendar: renderCalendar, progress: renderProgress, generate: renderGenerate, manage: renderManage };
+  const renderers = { overview: renderOverview, todo: renderTodo, calendar: renderCalendar, progress: renderProgress, note: renderNote, generate: renderGenerate, manage: renderManage };
   // 整頁重畫時保留還沒送出的輸入框內容和游標所在的欄位（例如打到一半，雲端剛好同步進來）
   const drafts = {};
   view.querySelectorAll('input.input[id], select.input[id]').forEach(el => { drafts[el.id] = el.value; });
   const focusedId = document.activeElement && view.contains(document.activeElement) ? document.activeElement.id : '';
   if (focusedId === 'intro-input') drafts[focusedId] = document.activeElement.value;
-  // 記事本打到一半還沒存（value 跟畫出來時的 defaultValue 不一樣），重畫後放回去；只放回同一間公司
+  // 記事本打到一半還沒存（value 跟畫出來時的 defaultValue 不一樣），重畫後放回去
   const noteEl = view.querySelector('#note-input');
-  const noteDraft = noteEl && noteEl.value !== noteEl.defaultValue ? { company: noteEl.dataset.company, value: noteEl.value } : null;
+  const noteDraft = noteEl && noteEl.value !== noteEl.defaultValue ? noteEl.value : null;
   // 第一次開啟（或聲明改版）先跑歡迎流程；同意過但還沒連線碼／暱稱，才是原本的設定畫面
   const welcome = !hasAgreed();
   const setup = welcome || !sync.key || ui.setup || ui.nameSetup || !sync.name;
@@ -2472,7 +2490,7 @@ function render() {
     if (el) el.value = value;
   });
   const newNoteEl = $('#note-input');
-  if (noteDraft && newNoteEl && newNoteEl.dataset.company === noteDraft.company) newNoteEl.value = noteDraft.value;
+  if (noteDraft !== null && newNoteEl) newNoteEl.value = noteDraft;
   if (focusedId) document.getElementById(focusedId)?.focus({ preventScroll: true });
   const showCopy = !setup && ui.tab === 'generate' && currentGenOption();
   view.classList.toggle('has-copybar', !!showCopy);
@@ -2501,6 +2519,11 @@ if (sync.key) {
 setInterval(() => { if (document.visibilityState === 'visible') pullFromCloud(); }, SYNC_POLL_MS);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') pullFromCloud(3000);
+  // 切到別的 App、關掉分頁時不一定會先觸發離開輸入框（change），記事本打到一半的先存起來
+  if (document.visibilityState === 'hidden') {
+    const noteEl = $('#note-input');
+    if (noteEl && noteEl.value !== noteEl.defaultValue) saveNote(noteEl, true);
+  }
 });
 window.addEventListener('online', () => pullFromCloud());
 window.addEventListener('pagehide', () => { syncRun.unloading = true; });

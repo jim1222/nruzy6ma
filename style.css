@@ -394,6 +394,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
   cursor: pointer;
 }
 .tabbar .tab-icon { font-size: 22px; line-height: 1; }
+/* 7 個分頁，窄手機每格只剩 50px 左右：拿掉按鈕預設左右內距，四個字的「每日待辦」才不會換行 */
+.tabbar button { padding: 0 1px; min-width: 0; white-space: nowrap; }
+.note-textarea { min-height: 55vh; }
 .tabbar button.active { background: var(--pink); color: var(--text); font-weight: bold; }
 
 /* ── 由下往上滑出的表單 ── */
