@@ -419,6 +419,35 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 @keyframes shimmer { to { background-position: -200% 0; } }
 
+/* ✨ 焙子一句話 */
+.qa-fab {
+  position: fixed; right: 16px; bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 18px); z-index: 25;
+  width: 58px; height: 58px; border-radius: 50%; border: 3px solid #fff; font-size: 26px; cursor: pointer;
+  background: linear-gradient(135deg, #FF93B3, #B9A6FF 60%, #7FCBEE); color: #fff;
+  box-shadow: 0 6px 18px rgba(185, 166, 255, .55); animation: qa-glow 2.8s ease-in-out infinite;
+}
+.qa-fab:active { transform: scale(.9); }
+@keyframes qa-glow { 50% { box-shadow: 0 6px 26px rgba(255, 147, 179, .75); } }
+#view.has-copybar ~ .qa-fab { bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 86px); }
+.qa-said { margin: 0 0 10px; color: var(--text-light); font-size: 14px; }
+.qa-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+.qa-pill {
+  min-height: 44px; border-radius: 14px; border: 1px solid var(--panel-border); background: #fff; font: inherit; font-size: 14px;
+  color: var(--text); cursor: pointer;
+}
+.qa-pill.active { background: linear-gradient(135deg, #FFD6E6, #E8E0FF); border-color: #FF93B3; font-weight: bold; box-shadow: 0 2px 8px rgba(255, 147, 179, .35); }
+.qa-where { margin: 0 0 6px; font-size: 15px; }
+.qa-hints { margin: 0 0 6px; font-size: 13px; color: #E5739A; }
+.qa-follow { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; padding: 10px 12px; border-radius: 14px; background: #F3FBF8; font-size: 14px; }
+.qa-follow input { width: 20px; height: 20px; margin-top: 2px; accent-color: #FF93B3; }
+.toast-undo {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 90px); z-index: 70;
+  display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 18px; border-radius: 24px; width: max-content; max-width: 92vw;
+  background: rgba(74, 68, 88, .92); color: #fff; font-size: 14px; box-shadow: 0 6px 18px rgba(0, 0, 0, .2); animation: fade .2s ease-out;
+}
+.toast-undo span { flex: 1; min-width: 0; }
+.toast-undo button { flex-shrink: 0; white-space: nowrap; border: none; border-radius: 999px; padding: 6px 14px; background: #FF93B3; color: #fff; font: inherit; font-weight: bold; cursor: pointer; }
+
 /* 記事本舊版本 */
 .snap-card { border: 1px solid var(--panel-border); border-radius: 18px; padding: 12px 14px; margin-bottom: 10px; background: #FBFDFF; }
 .snap-head { font-weight: bold; color: var(--blue-text); font-size: 15px; }

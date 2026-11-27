@@ -2638,6 +2638,12 @@ const TUTORIAL_SECTIONS = [
     '🕘 還原：焙子會自動留舊版本，不小心刪掉可以救回來',
   ], ['清單全部勾完，焙子會出來撒彩帶慶祝',
     '以前每間公司分開的記事，已經自動合併進來，前面會標公司名稱']],
+  ['✨', '焙子一句話', [
+    '在視窗最下面的輸入列打一句話按 Enter，或在任何程式裡按 Ctrl+Alt+B 叫焙子',
+    '例如「週五下午兩點催希爾發票」「茂盛 15號前要交扣繳憑單」「已傳 LINE 給瑞彤，客戶說下週給」',
+    '焙子會判斷是待辦、截止日期、催件紀錄還是記事，放進去前會先給你看，猜錯點上面的按鈕換就好',
+    '放進去後 5 秒內可以按「復原」',
+  ], ['Windows 按 Win+H 可以用講的', '手機右下角的 ✨ 也一樣，可以按鍵盤上的麥克風用講的']],
   ['✏️', '產生文字', [
     '選公司，再選一個回覆選項',
     '可勾選清單：勾要跟客戶要的項目；取件提醒：選取件日期；問候語也可以換',
@@ -2773,6 +2779,197 @@ function renderSetup() {
     </section>`;
 }
 
+// ───────────────────────── ✨ 焙子一句話 ─────────────────────────
+// 右下角 ✨：打（或用鍵盤麥克風講）一句話，焙子判斷是待辦／截止日期／催件紀錄／記事，
+// 跳出預覽卡讓她確認或改，按「對！放進去」才寫進去，幾秒內可以按「復原」。
+// 判斷規則在 quickadd.js（跟電腦版 quick_add.py 一樣）。
+const QA_TYPES = [
+  ['todo', '📅', '待辦'], ['deadline', '⏰', '截止'], ['log', '💬', '催件'], ['note', '📝', '記事'],
+];
+let qa = null;   // 預覽卡目前的內容 { text, type, company, date, start, end, content, follow, followOn, hints, candidates }
+
+function openQuickAdd(prefill = '') {
+  document.querySelector('.toast-undo')?.remove();
+  openSheet({
+    title: '✨ 跟焙子說一句話',
+    body: `
+      <textarea id="qa-input" class="textarea" style="min-height:90px" placeholder="例如：週五下午兩點催希爾發票&#10;　　　茂盛 15號前要交扣繳憑單&#10;　　　已傳 LINE 給瑞彤，客戶說下週給">${esc(prefill)}</textarea>
+      <p class="hint" style="margin:8px 2px 0">🎤 按鍵盤上的麥克風就可以用講的。焙子會幫你分到對的地方，放進去前會先給你看。</p>`,
+    footer: '<button class="btn ghost" data-sheet-cancel>取消</button><button class="btn primary" id="qa-go">交給焙子 ✨</button>',
+    onMount(overlay) {
+      const input = overlay.querySelector('#qa-input');
+      overlay.querySelector('[data-sheet-cancel]').addEventListener('click', closeSheet);
+      const go = () => {
+        const text = input.value.trim();
+        if (!text) { toast('先說一句話給焙子聽～'); input.focus(); return; }
+        let result;
+        try {
+          result = parseQuickAdd(text, state.companies, new Date());
+        } catch (e) {
+          toast('這支手機的瀏覽器太舊，焙子聽不懂 😢 請更新系統', 3200);
+          return;
+        }
+        qa = { text, ...result, followOn: !!result.follow };
+        openQuickAddCard();
+      };
+      overlay.querySelector('#qa-go').addEventListener('click', go);
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); go(); }
+      });
+      setTimeout(() => input.focus(), 50);
+    },
+  });
+}
+
+function qaCompanyOptions() {
+  const first = qa.candidates.map(id => findCompany(id)).filter(Boolean);
+  const others = state.companies.filter(c => !qa.candidates.includes(c.id));
+  const opt = c => `<option value="${esc(c.id)}"${c.id === qa.company ? ' selected' : ''}>${esc(companyLabel(c))}</option>`;
+  return `<option value="">${qa.type === 'todo' || qa.type === 'note' ? '（不指定公司）' : '（請選一間公司）'}</option>` +
+    (first.length ? `<optgroup label="句子裡提到的">${first.map(opt).join('')}</optgroup>` : '') +
+    `<optgroup label="全部公司">${others.map(opt).join('')}</optgroup>`;
+}
+
+function openQuickAddCard() {
+  const where = {
+    todo: '每日待辦', deadline: `${qa.company ? esc(findCompany(qa.company)?.['名稱'] || '') + ' 的' : ''}截止日期`,
+    log: `${qa.company ? esc(findCompany(qa.company)?.['名稱'] || '') + ' 的' : ''}催件紀錄`, note: '記事本（今天的小節）',
+  }[qa.type];
+  const pills = QA_TYPES.map(([type, icon, label]) =>
+    `<button class="qa-pill${type === qa.type ? ' active' : ''}" data-qa-type="${type}">${icon} ${label}</button>`).join('');
+  const showDate = qa.type === 'todo' || qa.type === 'deadline';
+  const hints = qa.hints.length ? `<p class="qa-hints">💡 ${qa.hints.map(esc).join('　')}</p>` : '';
+  const follow = qa.type === 'log' && qa.follow ? `
+    <label class="qa-follow"><input type="checkbox" id="qa-follow"${qa.followOn ? ' checked' : ''}>
+      <span>順便建一個追蹤待辦：<b>${esc(qa.follow.date.slice(5).replace('-', '/'))}</b>（${esc(weekdayOfIso(qa.follow.date))}）「${esc(qa.follow.content)}」</span></label>` : '';
+  openSheet({
+    title: '✨ 焙子這樣理解，對嗎？',
+    tall: true,
+    body: `
+      <p class="qa-said">你說：「${esc(qa.text)}」</p>
+      <div class="qa-pills">${pills}</div>
+      <p class="qa-where">👉 會放到：<b>${where}</b></p>
+      ${hints}
+      <label class="field-label" for="qa-company">公司</label>
+      <select id="qa-company" class="input">${qaCompanyOptions()}</select>
+      ${showDate ? `<label class="field-label" for="qa-date">日期</label>
+        <input id="qa-date" class="input" type="date" value="${esc(qa.date || '')}">
+        <label class="field-label">時間（可不填）</label>${timeRangeHtml('qa', qa.start || '', qa.end || '')}` : ''}
+      <label class="field-label" for="qa-content">${qa.type === 'deadline' ? '截止日期的標題' : '內容'}</label>
+      <input id="qa-content" class="input" value="${esc(qa.content)}">
+      ${follow}`,
+    footer: '<button class="btn ghost" id="qa-back">重說一次</button><button class="btn primary" id="qa-save">對！放進去</button>',
+    onMount(overlay) {
+      overlay.querySelectorAll('[data-qa-type]').forEach(btn => btn.addEventListener('click', () => {
+        readQuickAddCard();
+        qa.type = btn.dataset.qaType;
+        if ((qa.type === 'todo' || qa.type === 'deadline') && !qa.date) qa.date = todayIso();
+        openQuickAddCard();
+      }));
+      overlay.querySelector('#qa-company').addEventListener('change', () => { readQuickAddCard(); openQuickAddCard(); });
+      overlay.querySelector('#qa-back').addEventListener('click', () => openQuickAdd(qa.text));
+      overlay.querySelector('#qa-save').addEventListener('click', () => { if (readQuickAddCard(true) && saveQuickAdd()) closeSheet(); });
+    },
+  });
+}
+
+function weekdayOfIso(dateIso) {
+  const d = parseIso(dateIso);
+  return d ? `週${WEEKDAY_CHARS[d.getDay()]}` : '';
+}
+
+// 把預覽卡上她改過的值讀回 qa；check：要存檔了，順便檢查有沒有缺東西
+function readQuickAddCard(check = false) {
+  const company = $('#qa-company');
+  if (company) qa.company = company.value || null;
+  const date = $('#qa-date');
+  if (date) qa.date = date.value;
+  if ($('#qa-start')) {
+    const time = check ? readTimeRange('qa') : { '開始時間': $('#qa-start').value, '結束時間': $('#qa-end').value };
+    if (!time) return false;
+    qa.start = time['開始時間'] || '';
+    qa.end = time['結束時間'] || '';
+  }
+  const content = $('#qa-content');
+  if (content) qa.content = content.value.trim();
+  const follow = $('#qa-follow');
+  if (follow) qa.followOn = follow.checked;
+  if (!check) return true;
+  if (!qa.content) { toast('內容不能空白喔'); return false; }
+  if ((qa.type === 'deadline' || qa.type === 'log') && !qa.company) { toast('截止日期和催件紀錄要選一間公司'); return false; }
+  if ((qa.type === 'todo' || qa.type === 'deadline') && !parseIso(qa.date)) { toast('請選日期'); return false; }
+  return true;
+}
+
+function saveQuickAdd() {
+  // 復原只撤銷這次放進去的東西（用 id 找），不會把這幾秒內其他地方、另一台的修改一起換掉
+  const undo = { todos: [], company: qa.company, deadline: null, log: null, note: null };
+  const company = qa.company ? findCompany(qa.company) : null;
+  const time = qa.start ? { '開始時間': qa.start, '結束時間': qa.end } : {};
+  let where = '';
+  if (qa.type === 'todo') {
+    state.todos.push({ id: uid(), '日期': qa.date, '內容': qa.content, ...time, '完成': false, '修改標記': newMark('新增') });
+    undo.todos.push(state.todos.at(-1).id);
+    where = `${qa.date.slice(5).replace('-', '/')} 的每日待辦`;
+  } else if (qa.type === 'deadline') {
+    (company['截止日期'] = company['截止日期'] || []).push({ id: uid(), '標題': qa.content, '日期': qa.date, ...time, '完成': false, '修改標記': newMark('新增') });
+    undo.deadline = company['截止日期'].at(-1).id;
+    where = `${company['名稱']} 的截止日期`;
+  } else if (qa.type === 'log') {
+    (company['催件紀錄'] = company['催件紀錄'] || []).unshift({ id: uid(), '時間': nowText(), '內容': qa.content, '修改標記': newMark('新增') });
+    undo.log = company['催件紀錄'][0].id;
+    where = `${company['名稱']} 的催件紀錄`;
+    if (qa.follow && qa.followOn) {
+      state.todos.push({ id: uid(), '日期': qa.follow.date, '內容': qa.follow.content, '完成': false, '修改標記': newMark('新增') });
+      undo.todos.push(state.todos.at(-1).id);
+      where += '＋追蹤待辦';
+    }
+  } else {
+    const previous = sharedNoteText();
+    const [withToday, caret] = noteAddToday(previous, new Date());
+    const now = new Date();
+    const line = `${pad(now.getHours())}:${pad(now.getMinutes())} ${company && !qa.content.includes(company['名稱']) ? company['名稱'] + '：' : ''}${qa.content}`;
+    const lineStart = withToday.lastIndexOf('\n', caret - 1) + 1;
+    const insert = withToday.slice(lineStart, caret).trim() ? `\n${line}` : line;
+    const next = withToday.slice(0, caret) + insert + withToday.slice(caret);
+    noteTakeSnapshot(previous, next);
+    state.settings['記事本'] = next;
+    state.settings['記事本標記'] = newMark();
+    undo.note = { previous, next, insert };
+    where = '記事本';
+  }
+  save();
+  render();
+  toastUndo(`✨ 放到 ${where} 囉～吱吱`, () => {
+    if (undo.todos.length) state.todos = state.todos.filter(t => !undo.todos.includes(t.id));
+    const c = undo.company ? findCompany(undo.company) : null;
+    if (c && undo.deadline) c['截止日期'] = (c['截止日期'] || []).filter(d => d.id !== undo.deadline);
+    if (c && undo.log) c['催件紀錄'] = (c['催件紀錄'] || []).filter(l => l.id !== undo.log);
+    if (undo.note) {
+      // 記事本沒被別人動過就整個換回去；動過了就只拿掉焙子加的那一行
+      const current = state.settings['記事本'] || '';
+      state.settings['記事本'] = current === undo.note.next ? undo.note.previous : current.replace(undo.note.insert, '');
+    }
+    save();
+    render();
+    toast('復原了～');
+  });
+  return true;
+}
+
+// 下方跳一條「已放到…」＋「復原」按鈕，5 秒後消失
+function toastUndo(text, onUndo) {
+  document.querySelector('.toast-undo')?.remove();
+  const bar = document.createElement('div');
+  bar.className = 'toast-undo';
+  bar.innerHTML = `<span>${esc(text)}</span><button>復原</button>`;
+  bar.querySelector('button').addEventListener('click', () => { bar.remove(); onUndo(); });
+  document.body.appendChild(bar);
+  setTimeout(() => bar.remove(), 5000);
+}
+
+actions['quick-add'] = () => openQuickAdd();
+
 function render() {
   const view = $('#view');
   const renderers = { overview: renderOverview, todo: renderTodo, calendar: renderCalendar, progress: renderProgress, note: renderNote, generate: renderGenerate, manage: renderManage };
@@ -2789,6 +2986,7 @@ function render() {
   const setup = welcome || !sync.key || ui.setup || ui.nameSetup || !sync.name;
   view.innerHTML = welcome ? renderWelcome() : setup ? renderSetup() : renderers[ui.tab]();
   document.querySelector('.tabbar').hidden = setup;
+  document.querySelector('.qa-fab').hidden = setup;
   syncBubble();
   Object.entries(drafts).forEach(([id, value]) => {
     const el = document.getElementById(id);
