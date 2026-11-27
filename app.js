@@ -760,9 +760,10 @@ function todoLabelHtml(t, extra = '') {
   return `<span class="date-tag">${esc(friendlyDate(t['日期']))}${time ? `　${time}` : ''}${extra}</span>${esc(t['內容'])}`;
 }
 
-function openTodoForm(todo) {
+// isNew：記事本「變待辦」用，存檔時才新增一筆（不是改清單裡那一筆）
+function openTodoForm(todo, isNew = false) {
   openSheet({
-    title: '編輯待辦',
+    title: isNew ? '➕ 把這行變成每日待辦' : '編輯待辦',
     footer: formFooter,
     body: `
       <label class="field-label" for="tf-date">日期</label>
@@ -780,6 +781,12 @@ function openTodoForm(todo) {
         if (!content) { toast('請輸入待辦內容'); return false; }
         if (!time) return false;
         // 表單開著時雲端資料不會換掉（見 applyRemote），todo 還是清單裡那一筆
+        if (isNew) {
+          state.todos.push({ id: uid(), '日期': date, '內容': content, ...time, '完成': false, '修改標記': newMark('新增') });
+          save();
+          toast(`已加到 ${date.slice(5).replace('-', '/')} 的每日待辦囉～ 📅`);
+          return;
+        }
         Object.assign(todo, { '日期': date, '內容': content, ...time, '修改標記': newMark() });
         save();
         render();
@@ -1106,13 +1113,108 @@ function sharedNoteText() {
     .join('\n\n');
 }
 
-// 記事本分頁：全部共用一本，隨手記，不分公司。離開輸入框就自動存（data-change），按鈕是讓她安心用的
+// ── 記事本小工具的規則（跟電腦版 bookkeeping_reply_helper.py 的 NOTE_* 一樣，改的時候兩邊一起改）──
+const NOTE_BOX_OPEN = '□';
+const NOTE_BOX_DONE = '☑';
+const NOTE_BOX_RE = /^(\s*)([□☑])[ 　]?/;          // 行首的清單方框（後面的空白一起算）
+const NOTE_DAY_RE = /^━━ .+━━\s*$/;                     // 「━━ 11/27（五）━━」這種每天的小節標題
+const NOTE_SNAPSHOT_MAX = 5;                            // 舊版本最多留幾份
+const NOTE_SNAPSHOT_GAP_MS = 10 * 60 * 1000;            // 一直改的時候，至少隔這麼久才再留一份
+const NOTE_SNAPSHOT_BIG_DELETE = 30;                    // 一次少掉這麼多字（可能是手滑刪掉），不管隔多久都先留一份
+
+function noteDayHeader(d) { return `━━ ${d.getMonth() + 1}/${d.getDate()}（${WEEKDAY_CHARS[d.getDay()]}）━━`; }
+
+// 回傳 [新內容, 游標位置]：今天的小節有了就把游標放到那一節最後，沒有就在最後面加一個
+function noteAddToday(text, d) {
+  const header = noteDayHeader(d);
+  const lines = text.split('\n');
+  const index = lines.indexOf(header);
+  if (index >= 0) {
+    let end = index + 1;
+    while (end < lines.length && !NOTE_DAY_RE.test(lines[end])) end++;
+    while (end - 1 > index && !lines[end - 1].trim()) end--;
+    return [text, lines.slice(0, end).join('\n').length];
+  }
+  const body = text.replace(/\s+$/, '');
+  const next = (body ? body + '\n\n' : '') + header + '\n';
+  return [next, next.length];
+}
+
+function noteChecklistCounts(text) {
+  let done = 0, total = 0;
+  text.split('\n').forEach(line => {
+    const m = line.match(NOTE_BOX_RE);
+    if (m) { total++; if (m[2] === NOTE_BOX_DONE) done++; }
+  });
+  return [done, total];
+}
+
+// 清單是不是「剛剛」從還沒全勾變成全部勾完（才慶祝一次）
+function noteJustFinished(before, after) {
+  const [done, total] = noteChecklistCounts(after);
+  const [bDone, bTotal] = noteChecklistCounts(before);
+  return total > 0 && done === total && !(bTotal > 0 && bDone === bTotal);
+}
+
+// 選起來的幾行：只要有一行還不是清單就全部加 □；全部都是清單就全部拿掉方框。空行不動
+function noteToggleListLines(lines) {
+  const targets = lines.filter(l => l.trim());
+  if (targets.length && targets.every(l => NOTE_BOX_RE.test(l))) {
+    return lines.map(l => l.replace(NOTE_BOX_RE, (m, indent) => indent));
+  }
+  return lines.map(l => {
+    if (!l.trim() && lines.length > 1) return l;
+    if (NOTE_BOX_RE.test(l)) return l;
+    const indent = l.slice(0, l.length - l.trimStart().length);
+    return `${indent}${NOTE_BOX_OPEN} ${l.trimStart()}`;
+  });
+}
+
+function noteLineAsTodo(line) {
+  if (NOTE_DAY_RE.test(line)) return '';
+  return line.replace(NOTE_BOX_RE, '').replace(/^\s*\d{1,2}:\d{2}\s+/, '').trim();
+}
+
+function noteTakeSnapshot(previous, next, force = false) {
+  if (!previous.trim()) return;
+  const snaps = (state.settings['記事本快照'] || []).filter(s => s && typeof s === 'object');
+  if (snaps.length && snaps[0]['內容'] === previous) return;
+  const bigDelete = previous.length - next.length >= NOTE_SNAPSHOT_BIG_DELETE;
+  if (snaps.length && !(force || bigDelete)) {
+    const last = Date.parse(snaps[0]['保存'] || '');
+    if (!isNaN(last) && Date.now() - last < NOTE_SNAPSHOT_GAP_MS) return;
+  }
+  const mark = state.settings['記事本標記'] || {};
+  const now = new Date();
+  const stamp = `${isoDate(now)} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  snaps.unshift({ '內容': previous, '誰': mark['誰'] || '', '時間': mark['時間'] || stamp,
+    '保存': `${isoDate(now)}T${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}` });
+  state.settings['記事本快照'] = snaps.slice(0, NOTE_SNAPSHOT_MAX);
+}
+
+function noteProgressHtml(text) {
+  const [done, total] = noteChecklistCounts(text);
+  if (!total) return '';
+  const pct = Math.round(done / total * 100);
+  return `<span class="note-progress-label">☑ ${done} / ${total} 完成${done === total ? ' 🎉' : ''}</span>
+    <span class="note-progress-bar"><span style="width:${pct}%"></span></span>`;
+}
+
+// 記事本分頁：全部共用一本，隨手記，不分公司。離開輸入框就自動存（data-change），按鈕是讓她安心用的。
+// 上面一排小工具：插入時間、今天的小節、□ 清單（點 □ 就打勾，全部勾完焙子撒彩帶）、變待辦、還原舊版本
 function renderNote() {
+  const text = sharedNoteText();
+  const tools = [
+    ['note-time', '🕐', '時間'], ['note-today', '📅', '今天'], ['note-list', '☑️', '清單'],
+    ['note-todo', '➕', '變待辦'], ['note-history', '🕘', '還原'],
+  ].map(([action, icon, label]) => `<button class="note-tool" data-action="${action}"><span>${icon}</span>${label}</button>`).join('');
   return `
     <section class="card">
       <h2 class="card-title">📝 記事本（想到什麼就記下來）</h2>
+      <div class="note-tools">${tools}</div>
+      <div id="note-progress" class="note-progress">${noteProgressHtml(text)}</div>
       <textarea id="note-input" class="textarea note-textarea" data-change="save-note"
-        placeholder="隨手記，例如：下週一要打電話給王小姐">${esc(sharedNoteText())}</textarea>
+        placeholder="隨手記，例如：下週一要打電話給王小姐&#10;&#10;小技巧：按「☑️ 清單」做成清單，點一下 □ 就會打勾">${esc(text)}</textarea>
       <button class="btn primary" style="margin-top:8px" data-action="save-note">儲存記事本</button>
       ${markHtml(state.settings['記事本標記'], 'note')}
     </section>`;
@@ -2111,22 +2213,222 @@ document.addEventListener('click', e => {
   if (el && actions[el.dataset.action]) actions[el.dataset.action](el, e);
 });
 
-// 共用記事本。quiet：離開輸入框自動存（change 事件），沒改就不做事，也不整頁重畫——
-// 她可能是點了別的按鈕才離開輸入框，這時重畫會把那個按鈕換掉，點擊就不見了
-function saveNote(el, quiet) {
+// 共用記事本。quiet：離開輸入框自動存（change 事件）、用小工具改的時候，沒改就不做事，也不整頁重畫——
+// 她可能是點了別的按鈕才離開輸入框，這時重畫會把那個按鈕換掉，點擊就不見了。
+// 存之前把舊內容留一份快照（規則見 noteTakeSnapshot），手滑刪掉或兩邊互蓋時可以救回來
+// noteBase：她開始改的時候看到的內容。存檔時雲端已經不是這個（另一邊也改過），對方的版本一定先留快照
+let noteBase = null;
+function saveNote(el, quiet, force = false) {
   const text = el.value;
-  const changed = text !== sharedNoteText();
+  const previous = sharedNoteText();
+  const changed = text !== previous;
+  const conflict = changed && noteBase !== null && noteBase !== previous;
   if (changed) {
+    noteTakeSnapshot(previous, text, force || conflict);
     state.settings['記事本'] = text;
     state.settings['記事本標記'] = newMark();
     save();
   }
   el.defaultValue = text;   // render() 用 defaultValue 判斷有沒有還沒存的修改
+  noteBase = text;
+  updateNoteProgress();
+  if (conflict) toast('另一邊也改過記事本，對方的版本收在「還原」裡囉', 3200);
   if (quiet) return;
   render();
   toast('已儲存好囉～吱吱 🐹');
 }
 changes['save-note'] = el => saveNote(el, true);
+
+function updateNoteProgress() {
+  const el = $('#note-input');
+  const box = $('#note-progress');
+  if (el && box) box.innerHTML = noteProgressHtml(el.value);
+}
+
+// 記事本的游標位置：點工具列按鈕時輸入框可能已經失去焦點，用最後記下來的位置
+const noteSel = { start: null, end: null };
+function rememberNoteSel(el) { noteSel.start = el.selectionStart; noteSel.end = el.selectionEnd; }
+function noteCaret(el) {
+  const len = el.value.length;
+  const start = noteSel.start === null ? len : Math.min(noteSel.start, len);
+  const end = noteSel.end === null ? start : Math.min(Math.max(noteSel.end, start), len);
+  return [start, end];
+}
+
+// 小工具改完：放回內容和游標、存檔；清單剛好全部勾完就讓焙子出來慶祝
+function applyNoteEdit(el, text, caret, { focus = true } = {}) {
+  const before = el.value;
+  el.value = text;
+  el.setSelectionRange(caret, caret);
+  rememberNoteSel(el);
+  saveNote(el, true);
+  if (focus) el.focus({ preventScroll: false });
+  if (noteJustFinished(before, text)) celebrate();
+}
+
+function lineBounds(text, pos) {
+  const start = text.lastIndexOf('\n', pos - 1) + 1;
+  let end = text.indexOf('\n', pos);
+  if (end < 0) end = text.length;
+  return [start, end];
+}
+
+Object.assign(actions, {
+  'note-time'() {
+    const el = $('#note-input');
+    if (!el) return;
+    const [start, end] = noteCaret(el);
+    const now = new Date();
+    const stamp = `${pad(now.getHours())}:${pad(now.getMinutes())} `;
+    applyNoteEdit(el, el.value.slice(0, start) + stamp + el.value.slice(end), start + stamp.length);
+  },
+  'note-today'() {
+    const el = $('#note-input');
+    if (!el) return;
+    const [text, caret] = noteAddToday(el.value, new Date());
+    const added = text !== el.value;
+    applyNoteEdit(el, text, caret);
+    if (added) toast('新的一天開始囉～焙子陪你 🌻');
+  },
+  'note-list'() {
+    const el = $('#note-input');
+    if (!el) return;
+    const [start, rawEnd] = noteCaret(el);
+    const end = rawEnd > start && el.value[rawEnd - 1] === '\n' ? rawEnd - 1 : rawEnd;   // 選到下一行行首不算那行
+    const blockStart = lineBounds(el.value, start)[0];
+    const blockEnd = lineBounds(el.value, end)[1];
+    const lines = el.value.slice(blockStart, blockEnd).split('\n');
+    const block = noteToggleListLines(lines).join('\n');
+    applyNoteEdit(el, el.value.slice(0, blockStart) + block + el.value.slice(blockEnd), blockStart + block.length);
+  },
+  'note-todo'() {
+    const el = $('#note-input');
+    if (!el) return;
+    const [start] = noteCaret(el);
+    const [ls, le] = lineBounds(el.value, start);
+    const content = noteLineAsTodo(el.value.slice(ls, le));
+    if (!content) { toast('先點一下要變成待辦的那一行喔'); return; }
+    saveNote(el, true);
+    openTodoForm({ '日期': todayIso(), '內容': content }, true);
+  },
+  'note-history'() {
+    const el = $('#note-input');
+    if (el) saveNote(el, true);
+    openNoteHistory();
+  },
+});
+
+function openNoteHistory() {
+  const snaps = state.settings['記事本快照'] || [];
+  const list = snaps.length ? snaps.map((s, i) => {
+    const text = s['內容'] || '';
+    const full = text.split('\n').filter(l => l.trim()).join('\n');
+    const preview = full.slice(0, 120) + (full.length > 120 ? '…' : '');
+    return `
+      <div class="snap-card">
+        <div class="snap-head">🕘 ${esc((s['時間'] || '').slice(5).replace('-', '/'))}　${esc(s['誰'] || '某人')} 改的版本・${text.length} 字</div>
+        <div class="snap-preview">${esc(preview)}</div>
+        <button class="btn primary small" data-restore="${i}">換回這個版本</button>
+      </div>`;
+  }).join('') : emptyArtHtml('還沒有舊版本～<br>修改幾次之後，這裡就會自動出現');
+  openSheet({
+    title: '🕘 記事本的舊版本',
+    tall: true,
+    body: `<p class="hint" style="margin:0 0 10px">焙子幫你把舊版本收好了（大約每 10 分鐘留一份，一次刪掉很多字也會先留，最多 5 份）。換回去之前，現在的內容也會先留一份。</p>${list}`,
+    footer: '<button class="btn ghost" data-sheet-cancel>關閉</button>',
+    onMount(overlay) {
+      overlay.querySelector('[data-sheet-cancel]').addEventListener('click', closeSheet);
+      overlay.querySelectorAll('[data-restore]').forEach(btn => btn.addEventListener('click', () => {
+        // iOS 不能用 confirm()，跟刪除一樣「按兩次才執行」
+        confirmTwice(btn, `restore-${btn.dataset.restore}`, () => {
+          const snap = snaps[+btn.dataset.restore];
+          const el = $('#note-input');
+          if (!snap || !el) return;
+          closeSheet();
+          el.value = snap['內容'] || '';
+          saveNote(el, true, true);
+          render();
+          toast('換回來囉～吱吱 🐹');
+        });
+      }));
+    },
+  });
+}
+
+// 清單全部勾完：焙子從下面彈出來，彩色紙片從上面飄下來，2.4 秒後自己消失（點一下也會消失）
+function celebrate() {
+  document.querySelector('.celebrate')?.remove();
+  const colors = ['#FF93B3', '#7FCBEE', '#7FDDB8', '#B9A6FF', '#FFD36E', '#FF8B92'];
+  const pieces = Array.from({ length: 60 }, () => {
+    const size = 6 + Math.random() * 7;
+    return `<i style="left:${Math.random() * 100}%;width:${size}px;height:${size * (0.5 + Math.random() * 0.7)}px;` +
+      `background:${colors[Math.floor(Math.random() * colors.length)]};border-radius:${Math.random() < 0.5 ? '50%' : '2px'};` +
+      `animation-delay:${(Math.random() * 0.6).toFixed(2)}s;animation-duration:${(1.4 + Math.random() * 1).toFixed(2)}s;` +
+      `--sway:${Math.round(Math.random() * 80 - 40)}px"></i>`;
+  }).join('');
+  const layer = document.createElement('div');
+  layer.className = 'celebrate';
+  layer.innerHTML = `${pieces}<div class="celebrate-baozi"><div class="celebrate-bubble">吱吱～清單全部完成了！🎉</div><img src="art/avatar.png" alt=""></div>`;
+  layer.addEventListener('click', () => layer.remove());
+  document.body.appendChild(layer);
+  navigator.vibrate?.(80);
+  setTimeout(() => layer.remove(), 2600);
+}
+
+// 記事本輸入框：記住游標、點 □ 打勾、清單行按 Enter 自動接 □
+['select', 'keyup', 'click', 'input', 'focus'].forEach(type => document.addEventListener(type, e => {
+  if (e.target && e.target.id === 'note-input') rememberNoteSel(e.target);
+}, true));
+
+// 點工具列按鈕時不要讓輸入框失去焦點（游標位置才不會跑掉、手機鍵盤也不會一收一放）
+['mousedown', 'pointerdown'].forEach(type => document.addEventListener(type, e => {
+  if (e.target.closest?.('.note-tool') && document.activeElement?.id === 'note-input') e.preventDefault();
+}));
+
+document.addEventListener('click', e => {
+  const el = e.target;
+  if (!el || el.id !== 'note-input' || el.selectionStart !== el.selectionEnd) return;
+  const pos = el.selectionStart;
+  const [ls, le] = lineBounds(el.value, pos);
+  const m = el.value.slice(ls, le).match(NOTE_BOX_RE);
+  if (!m) return;
+  const boxAt = ls + m[1].length;
+  if (pos < ls || pos > ls + m[0].length) return;   // 點在縮排、方框或方框後的空格都算
+  const next = m[2] === NOTE_BOX_DONE ? NOTE_BOX_OPEN : NOTE_BOX_DONE;
+  // 打勾就好，收起鍵盤（她是來打勾的，不是要打字）
+  applyNoteEdit(el, el.value.slice(0, boxAt) + next + el.value.slice(boxAt + 1), le, { focus: false });
+  el.blur();
+});
+
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (!el || el.id !== 'note-input') return;
+  if (e.isComposing) { updateNoteProgress(); return; }   // 注音組字中不動
+  const isBreak = e.inputType === 'insertLineBreak' || e.inputType === 'insertParagraph' ||
+    (e.inputType === 'insertText' && e.data === '\n');
+  if (isBreak && el.selectionStart === el.selectionEnd) {
+    const pos = el.selectionStart;
+    const prevEnd = pos - 1;
+    if (el.value[prevEnd] === '\n') {
+      const prevStart = el.value.lastIndexOf('\n', prevEnd - 1) + 1;
+      const prevLine = el.value.slice(prevStart, prevEnd);
+      const m = prevLine.match(NOTE_BOX_RE);
+      if (m) {
+        if (!prevLine.slice(m[0].length).trim()) {
+          // 空的清單行按 Enter：拿掉方框，結束清單
+          el.value = el.value.slice(0, prevStart) + el.value.slice(pos);
+          el.setSelectionRange(prevStart, prevStart);
+        } else {
+          const lead = m[1] + NOTE_BOX_OPEN + ' ';
+          el.value = el.value.slice(0, pos) + lead + el.value.slice(pos);
+          el.setSelectionRange(pos + lead.length, pos + lead.length);
+        }
+        rememberNoteSel(el);
+      }
+    }
+  }
+  updateNoteProgress();
+});
 
 changes['no-contact-days'] = el => {
   state.settings['沒聯絡提醒天數'] = parseInt(el.value, 10);
@@ -2329,10 +2631,13 @@ const TUTORIAL_SECTIONS = [
     '催件紀錄：聯絡過客戶就記一筆，會自動記下時間',
   ], []],
   ['📝', '記事本', [
-    '一本全部共用的記事本，想到什麼就隨手記，不用先選公司',
-    '離開輸入框就會自動存，也可以按「儲存記事本」',
-    '手機和電腦看到的是同一本',
-  ], ['以前每間公司分開的記事，已經自動合併進來，前面會標公司名稱']],
+    '一本全部共用的記事本，想到什麼就隨手記，不用先選公司；離開輸入框就會自動存',
+    '上面的小工具：🕐 插入現在時間、📅 跳到今天的小節（沒有就新增一個）',
+    '☑ 清單：把這行變成 □ 清單，點一下 □ 就打勾；清單那行按 Enter 會自動接下一個 □',
+    '➕ 變待辦：游標放在某一行再按，就能把它加進每日待辦',
+    '🕘 還原：焙子會自動留舊版本，不小心刪掉可以救回來',
+  ], ['清單全部勾完，焙子會出來撒彩帶慶祝',
+    '以前每間公司分開的記事，已經自動合併進來，前面會標公司名稱']],
   ['✏️', '產生文字', [
     '選公司，再選一個回覆選項',
     '可勾選清單：勾要跟客戶要的項目；取件提醒：選取件日期；問候語也可以換',
@@ -2491,6 +2796,7 @@ function render() {
   });
   const newNoteEl = $('#note-input');
   if (noteDraft !== null && newNoteEl) newNoteEl.value = noteDraft;
+  else if (newNoteEl) noteBase = newNoteEl.value;
   if (focusedId) document.getElementById(focusedId)?.focus({ preventScroll: true });
   const showCopy = !setup && ui.tab === 'generate' && currentGenOption();
   view.classList.toggle('has-copybar', !!showCopy);
