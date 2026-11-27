@@ -692,6 +692,8 @@ function renderOverview() {
   const empty = !state.companies.length ? '還沒有公司，到「管理」新增吧' : '這一類目前沒有公司，太棒了～';
 
   return `
+    <button class="report-entry" data-action="open-report"><img src="art/avatar.png" alt="">
+      <span><b>📊 焙子月報</b><small>看看這個月的成績單</small></span><span class="report-entry-go">›</span></button>
     <div class="ov-sums">
       ${summary('本月還沒做完', '📋 本月待辦', withTasks.length ? `已完成 ${allDone}／${withTasks.length} 家` : '還沒設定項目', '')}
       ${summary('有截止日期', '⏰ 截止日期', deadlineText, urgent ? 'danger' : '')}
@@ -2612,7 +2614,8 @@ const TUTORIAL_SECTIONS = [
     '一次看所有公司：本月待辦做到哪、最近的截止日期、多久沒聯絡',
     '上面三格是摘要，點一下就只顯示那一類的公司，也可以用下面的篩選按鈕',
     '點公司卡片，會直接跳到那間公司的「客戶進度」',
-  ], ['最急的排最前面：逾期或快到期 → 很久沒聯絡 → 本月還沒做完', '「超過幾天沒聯絡就提醒」可以自己選，手機和電腦會用同一個設定']],
+  ], ['最急的排最前面：逾期或快到期 → 很久沒聯絡 → 本月還沒做完', '「超過幾天沒聯絡就提醒」可以自己選，手機和電腦會用同一個設定',
+    '最上面的「焙子月報」是這個月的成績單；每個月第一次打開，焙子也會送上上個月的']],
   ['📅', '每日待辦', [
     '選日期、輸入要做的事，按「新增」（電腦可以直接按 Enter）',
     '做完就勾選，會劃掉；過了日期還沒做的會變成紅色',
@@ -2970,6 +2973,132 @@ function toastUndo(text, onUndo) {
 
 actions['quick-add'] = () => openQuickAdd();
 
+// ───────────────────────── 📊 焙子月報（成績單）─────────────────────────
+// 每個月第一次打開，焙子送上「上個月」的成績單；總覽最上面的按鈕隨時看這個月到今天為止的。
+// 數字從現有資料算（monthreport.js，跟電腦版 month_report.py 一樣），不另外存資料。
+// 圓環填滿、數字往上跳、蓋稱號印章、評語一個字一個字打出來，成績好就撒彩帶。
+const REPORT_SEEN_KEY = 'bookkeeping-report-seen';   // 這支手機看過哪個月的成績單（每支裝置自己的）
+let reportTimers = [];
+
+function currentMonthKeyJs() { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; }
+
+function openReportCard(monthKey = currentMonthKeyJs()) {
+  reportTimers.forEach(clearTimeout);
+  reportTimers = [];
+  document.querySelector('.report-overlay')?.remove();
+  const today = new Date();
+  const report = monthReport(state.companies, state.todos, monthKey, today);
+  const previous = monthReport(state.companies, state.todos, shiftMonthKey(monthKey, -1), today);
+  const comment = reportComment(report, previous);
+  const [y, m] = monthKey.split('-').map(Number);
+  const isNow = monthKey === currentMonthKeyJs();
+  const busiest = report.busiest ? `${+report.busiest.date.slice(5, 7)}/${+report.busiest.date.slice(8)}` : '—';
+  const tiles = [
+    ['✅', '做完的事', report.total, '件'],
+    ['⏰', '截止日期完成', report.deadlines_done, '件'],
+    ['🏢', '照顧的公司', report.companies, '間'],
+    ['📅', '最忙的一天', busiest, report.busiest ? `${report.busiest.count} 件` : ''],
+  ];
+  const ring = report.rate === null ? 0 : report.rate;
+  const C = 2 * Math.PI * 52;
+  const overlay = document.createElement('div');
+  overlay.className = 'report-overlay';
+  overlay.innerHTML = `
+    <div class="report-card" role="dialog" aria-label="焙子月報">
+      <div class="report-head">
+        <img src="art/avatar.png" alt="">
+        <div><div class="report-kicker">焙子月報</div><div class="report-month">${y} 年 ${m} 月${isNow ? '<small>（到今天為止）</small>' : ''}</div></div>
+      </div>
+      <div class="report-ring">
+        <svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52"
+          stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
+        <div class="report-ring-text"><b data-count="${report.rate === null ? '' : ring}">${report.rate === null ? '—' : '0'}</b><span>${report.rate === null ? '這個月還沒有到期的事' : '% 完成率'}</span></div>
+      </div>
+      <div class="report-tiles">${tiles.map(([icon, label, value, unit], i) => `
+        <div class="report-tile" style="animation-delay:${0.5 + i * 0.15}s">
+          <span class="rt-label">${icon} ${label}</span>
+          <span class="rt-value"><b ${typeof value === 'number' ? `data-count="${value}"` : ''}>${typeof value === 'number' ? 0 : esc(value)}</b><small>${esc(unit)}</small></span>
+        </div>`).join('')}</div>
+      <div class="report-stamp ${report.title.key}"><span>${report.title.emoji}</span>${esc(report.title.name)}</div>
+      <p class="report-comment"></p>
+      <div class="report-nav">
+        <button class="btn ghost small" data-report-shift="-1">◀ 上個月</button>
+        <button class="btn primary small" data-report-close>好～</button>
+        <button class="btn ghost small" data-report-shift="1"${isNow ? ' disabled' : ''}>下個月 ▶</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay || e.target.closest('[data-report-close]')) {
+      reportTimers.forEach(clearTimeout);
+      overlay.remove();
+    }
+    const shift = e.target.closest('[data-report-shift]');
+    if (shift && !shift.disabled) openReportCard(shiftMonthKey(monthKey, +shift.dataset.reportShift));
+  });
+
+  // 圓環：下一個畫格才改 dashoffset，CSS transition 才會動
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    overlay.querySelector('.fg').style.strokeDashoffset = C * (1 - ring / 100);
+  }));
+  // 數字從 0 往上跳
+  overlay.querySelectorAll('[data-count]').forEach((el, i) => {
+    const target = +el.dataset.count;
+    if (el.dataset.count === '') return;
+    const start = performance.now() + (i === 0 ? 0 : 500 + (i - 1) * 150);
+    const step = now => {
+      const p = Math.min(1, Math.max(0, (now - start) / 1000));
+      el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3)));
+      if (p < 1 && overlay.isConnected) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+  // 蓋印章
+  reportTimers.push(setTimeout(() => {
+    overlay.querySelector('.report-stamp').classList.add('show');
+    overlay.querySelector('.report-card').classList.add('thud');
+    navigator.vibrate?.(40);
+  }, 1700));
+  // 評語一個字一個字打出來
+  const box = overlay.querySelector('.report-comment');
+  [...comment].forEach((ch, i) => reportTimers.push(setTimeout(() => { box.textContent += ch; }, 2200 + i * 45)));
+  // 成績好撒彩帶
+  if (report.title.key === 'master' || report.title.key === 'star') {
+    reportTimers.push(setTimeout(() => {
+      const colors = ['#FF93B3', '#7FCBEE', '#7FDDB8', '#B9A6FF', '#FFD36E', '#FF8B92'];
+      const layer = document.createElement('div');
+      layer.className = 'report-confetti';
+      layer.innerHTML = Array.from({ length: 50 }, () => {
+        const size = 6 + Math.random() * 7;
+        return `<i style="left:${Math.random() * 100}%;width:${size}px;height:${size * (0.5 + Math.random() * 0.7)}px;` +
+          `background:${colors[Math.floor(Math.random() * colors.length)]};border-radius:${Math.random() < 0.5 ? '50%' : '2px'};` +
+          `animation-delay:${(Math.random() * 0.5).toFixed(2)}s;animation-duration:${(1.6 + Math.random()).toFixed(2)}s;--sway:${Math.round(Math.random() * 80 - 40)}px"></i>`;
+      }).join('');
+      overlay.appendChild(layer);
+      reportTimers.push(setTimeout(() => layer.remove(), 3200));
+    }, 1800));
+  }
+}
+
+// 每個月第一次打開：上個月有做事就送上上個月的成績單（今日提醒開著的話等它關掉再跳）
+function maybeShowMonthReport(tries = 0) {
+  if (!sync.key || !sync.name || !hasAgreed()) return;
+  const last = shiftMonthKey(currentMonthKeyJs(), -1);
+  let seen = '';
+  try { seen = localStorage.getItem(REPORT_SEEN_KEY) || ''; } catch (e) { /* 存不了就每次都看 */ }
+  if (seen >= last) return;
+  if ($('#sheet-root').firstElementChild || document.querySelector('.celebrate')) {
+    if (tries < 40) setTimeout(() => maybeShowMonthReport(tries + 1), 3000);
+    return;
+  }
+  try { localStorage.setItem(REPORT_SEEN_KEY, last); } catch (e) { /* 同上 */ }
+  if (!monthReport(state.companies, state.todos, last, new Date()).total) return;
+  toast('🐹 焙子把上個月的成績單送來囉！', 2200);
+  setTimeout(() => openReportCard(last), 900);
+}
+
+actions['open-report'] = () => openReportCard();
+
 function render() {
   const view = $('#view');
   const renderers = { overview: renderOverview, todo: renderTodo, calendar: renderCalendar, progress: renderProgress, note: renderNote, generate: renderGenerate, manage: renderManage };
@@ -3018,7 +3147,7 @@ render();
 // 打開時先抓雲端最新資料再決定要不要跳今日提醒；之後每 20 秒、以及從背景切回來時再抓
 if (sync.key) {
   setSyncStatus(sync.pending ? 'offline' : 'busy', sync.pending ? '⚠️ 稍後上傳' : '同步中…');
-  pullFromCloud().finally(() => setTimeout(maybeShowReminder, 300));
+  pullFromCloud().finally(() => { setTimeout(maybeShowReminder, 300); setTimeout(maybeShowMonthReport, 1500); });
 }
 setInterval(() => { if (document.visibilityState === 'visible') pullFromCloud(); }, SYNC_POLL_MS);
 document.addEventListener('visibilitychange', () => {
