@@ -1,0 +1,347 @@
+[
+ {
+  "now": "2026-12-03T10:35",
+  "seen": [],
+  "expect": {
+   "holiday": null,
+   "period": "morning",
+   "rainbow": null,
+   "due": null,
+   "greeting": "早安～今天也一起加油 ☀️"
+  }
+ },
+ {
+  "now": "2026-12-24T20:30",
+  "seen": [],
+  "expect": {
+   "holiday": "christmas",
+   "period": "night",
+   "rainbow": "15:24",
+   "due": "meteor",
+   "greeting": "聖誕快樂～焙子送你一棵樹 🎄"
+  }
+ },
+ {
+  "now": "2026-12-25T08:40",
+  "seen": [],
+  "expect": {
+   "holiday": "christmas",
+   "period": "morning",
+   "rainbow": null,
+   "due": "breakfast",
+   "greeting": "聖誕快樂～焙子送你一棵樹 🎄"
+  }
+ },
+ {
+  "now": "2027-01-01T00:10",
+  "seen": [],
+  "expect": {
+   "holiday": "newyear",
+   "period": "night",
+   "rainbow": null,
+   "due": null,
+   "greeting": "新年快樂！今年也請多指教 🎉"
+  }
+ },
+ {
+  "now": "2027-02-05T12:00",
+  "seen": [],
+  "expect": {
+   "holiday": "lunar",
+   "period": "afternoon",
+   "rainbow": null,
+   "due": "lunch",
+   "greeting": "新年快樂～恭喜發財 🧧"
+  }
+ },
+ {
+  "now": "2027-02-09T15:00",
+  "seen": [],
+  "expect": {
+   "holiday": "lunar",
+   "period": "afternoon",
+   "rainbow": "14:45",
+   "due": "rainbow",
+   "greeting": "新年快樂～恭喜發財 🧧"
+  }
+ },
+ {
+  "now": "2027-02-10T15:00",
+  "seen": [],
+  "expect": {
+   "holiday": null,
+   "period": "afternoon",
+   "rainbow": null,
+   "due": null,
+   "greeting": "午安～喝口水休息一下 🧋"
+  }
+ },
+ {
+  "now": "2027-06-09T09:10",
+  "seen": [],
+  "expect": {
+   "holiday": "dragonboat",
+   "period": "morning",
+   "rainbow": null,
+   "due": "work",
+   "greeting": "端午節快樂，記得吃粽子 🐉"
+  }
+ },
+ {
+  "now": "2027-09-15T21:00",
+  "seen": [],
+  "expect": {
+   "holiday": "midautumn",
+   "period": "night",
+   "rainbow": null,
+   "due": "meteor",
+   "greeting": "中秋節快樂，月圓人團圓 🥮"
+  }
+ },
+ {
+  "now": "2026-10-31T17:45",
+  "seen": [],
+  "expect": {
+   "holiday": "halloween",
+   "period": "afternoon",
+   "rainbow": null,
+   "due": "offwork",
+   "greeting": "不給糖就搗蛋～萬聖節快樂 🎃"
+  }
+ },
+ {
+  "now": "2027-02-14T13:45",
+  "seen": [],
+  "expect": {
+   "holiday": "valentine",
+   "period": "afternoon",
+   "rainbow": null,
+   "due": null,
+   "greeting": "情人節快樂，焙子愛你 💕"
+  }
+ },
+ {
+  "now": "2026-12-03T04:59",
+  "seen": [],
+  "expect": {
+   "holiday": null,
+   "period": "night",
+   "rainbow": null,
+   "due": null,
+   "greeting": "晚上了，辛苦了一整天 🌙"
+  }
+ },
+ {
+  "now": "2026-12-03T05:00",
+  "seen": [],
+  "expect": {
+   "holiday": null,
+   "period": "morning",
+   "rainbow": null,
+   "due": null,
+   "greeting": "早安～今天也一起加油 ☀️"
+  }
+ },
+ {
+  "now": "2026-12-03T11:59",
+  "seen": [],
+  "expect": {
+   "holiday": null,
+   "period": "morning",
+   "rainbow": null,
+   "due": null,
+   "greeting": "早安～今天也一起加油 ☀️"
+  }
+ },
+ {
+  "now": "2026-12-03T12:00",
+  "seen": [],
+  "expect": {
+   "holiday": null,
+   "period": "afternoon",
+   "rainbow": null,
+   "due": "lunch",
+   "greeting": "午安～喝口水休息一下 🧋"
+  }
+ },
+ {
+  "now": "2026-12-03T17:59",
+  "seen": [],
+  "expect": {
+   "holiday": null,
+   "period": "afternoon",
+   "rainbow": null,
+   "due": "offwork",
+   "greeting": "午安～喝口水休息一下 🧋"
+  }
+ },
+ {
+  "now": "2026-12-03T18:00",
+  "seen": [],
+  "expect": {
+   "holiday": null,
+   "period": "night",
+   "rainbow": null,
+   "due": "offwork",
+   "greeting": "晚上了，辛苦了一整天 🌙"
+  }
+ },
+ {
+  "now": "2026-12-03T06:45",
+  "seen": [],
+  "expect": {
+   "holiday": null,
+   "period": "morning",
+   "rainbow": null,
+   "due": "sunrise",
+   "greeting": "早安～今天也一起加油 ☀️"
+  }
+ },
+ {
+  "now": "2026-12-03T09:29",
+  "seen": [],
+  "expect": {
+   "holiday": null,
+   "period": "morning",
+   "rainbow": null,
+   "due": "work",
+   "greeting": "早安～今天也一起加油 ☀️"
+  }
+ },
+ {
+  "now": "2026-12-03T09:30",
+  "seen": [],
+  "expect": {
+   "holiday": null,
+   "period": "morning",
+   "rainbow": null,
+   "due": null,
+   "greeting": "早安～今天也一起加油 ☀️"
+  }
+ },
+ {
+  "now": "2026-12-03T17:20",
+  "seen": [],
+  "expect": {
+   "holiday": null,
+   "period": "afternoon",
+   "rainbow": null,
+   "due": "sunset",
+   "greeting": "午安～喝口水休息一下 🧋"
+  }
+ },
+ {
+  "now": "2026-12-03T17:35",
+  "seen": [],
+  "expect": {
+   "holiday": null,
+   "period": "afternoon",
+   "rainbow": null,
+   "due": "offwork",
+   "greeting": "午安～喝口水休息一下 🧋"
+  }
+ },
+ {
+  "now": "2026-12-03T23:30",
+  "seen": [],
+  "expect": {
+   "holiday": null,
+   "period": "night",
+   "rainbow": null,
+   "due": "goodnight",
+   "greeting": "晚上了，辛苦了一整天 🌙"
+  }
+ },
+ {
+  "now": "2026-12-04T00:05",
+  "seen": [],
+  "expect": {
+   "holiday": null,
+   "period": "night",
+   "rainbow": null,
+   "due": null,
+   "greeting": "晚上了，辛苦了一整天 🌙"
+  }
+ },
+ {
+  "now": "2026-12-03T17:35",
+  "seen": [
+   "offwork"
+  ],
+  "expect": {
+   "holiday": null,
+   "period": "afternoon",
+   "rainbow": null,
+   "due": null,
+   "greeting": "午安～喝口水休息一下 🧋"
+  }
+ },
+ {
+  "now": "2026-12-03T12:30",
+  "seen": [
+   "lunch"
+  ],
+  "expect": {
+   "holiday": null,
+   "period": "afternoon",
+   "rainbow": null,
+   "due": null,
+   "greeting": "午安～喝口水休息一下 🧋"
+  }
+ },
+ {
+  "now": "2026-12-18T15:06",
+  "seen": [],
+  "expect": {
+   "holiday": null,
+   "period": "afternoon",
+   "rainbow": "15:06",
+   "due": "rainbow",
+   "greeting": "午安～喝口水休息一下 🧋"
+  }
+ },
+ {
+  "now": "2026-12-21T12:15",
+  "seen": [],
+  "expect": {
+   "holiday": null,
+   "period": "afternoon",
+   "rainbow": "12:15",
+   "due": "rainbow",
+   "greeting": "午安～喝口水休息一下 🧋"
+  }
+ },
+ {
+  "now": "2026-12-24T15:24",
+  "seen": [],
+  "expect": {
+   "holiday": "christmas",
+   "period": "afternoon",
+   "rainbow": "15:24",
+   "due": "rainbow",
+   "greeting": "聖誕快樂～焙子送你一棵樹 🎄"
+  }
+ },
+ {
+  "now": "2026-12-03T13:45",
+  "seen": [],
+  "expect": {
+   "holiday": null,
+   "period": "afternoon",
+   "rainbow": null,
+   "due": "tea",
+   "greeting": "午安～喝口水休息一下 🧋"
+  }
+ },
+ {
+  "now": "2026-12-04T13:45",
+  "seen": [],
+  "expect": {
+   "holiday": null,
+   "period": "afternoon",
+   "rainbow": null,
+   "due": null,
+   "greeting": "午安～喝口水休息一下 🧋"
+  }
+ }
+]

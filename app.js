@@ -967,7 +967,9 @@ function renderCalendar() {
     const dots = entries.slice(0, 4).map(e => `<i class="dot ${e.done ? 'done' : e.urgent ? 'urgent' : e.kind}"></i>`).join('');
     const cls = [d.getMonth() + 1 !== m && 'other', isHoliday(d) && 'holiday', iso === today && 'today', iso === day && 'selected'].filter(Boolean).join(' ');
     const stamp = iso < today ? stampHtml(iso) : '';
-    return `<button class="cal-cell ${cls}" data-action="cal-pick" data-date="${iso}">${stamp}<span>${d.getDate()}</span><span class="dots">${dots}</span></button>`;
+    const fest = window.ThemeRules && ThemeRules.holidayOn(d);
+    const festHtml = fest ? `<img class="cal-fest" src="art/holiday/${fest}_sticker.png" alt="">` : '';
+    return `<button class="cal-cell ${cls}" data-action="cal-pick" data-date="${iso}">${stamp}${festHtml}<span>${d.getDate()}</span><span class="dots">${dots}</span></button>`;
   }).join('');
 
   const dayItems = items[day] || { todos: [], deadlines: [], logs: [] };
