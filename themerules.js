@@ -149,7 +149,7 @@
   const WATER_SLOTS = [];
   for (let m = WATER_FIRST; m <= WATER_LAST; m += WATER_EVERY) WATER_SLOTS.push(`${pad(Math.floor(m / 60))}:${pad(m % 60)}`);
   const MEDICINE_WEEKDAYS = [1, 3, 5];   // 星期一、三、五（JS getDay）
-  const MEDICINE_TIME = '09:00';
+  const MEDICINE_TIME = '08:45';
   const SNOOZE_MINUTES = 10;
   const REMINDER_TEXT = {
     water: ['喝水時間到了～', '焙子幫你倒好水了，喝一口再繼續吧 💧', '喝了'],
