@@ -3,6 +3,7 @@
 'use strict';
 
 const STORAGE_KEY = 'bookkeeping-helper-v1';
+const ST = window.ScheduleTools;   // 歷史紀錄＋單數月固定行程的規則（scheduletools.js）
 const GREETING_OPTIONS = ['你好', '早上好', '下午好'];
 const DEADLINE_WARNING_DAYS = 3;
 const DEFAULT_INTRO = '麻煩提供這次所需資料，謝謝您的配合。';
@@ -233,9 +234,11 @@ const syncRun = { busy: false, pushAgain: false, lastPull: 0, status: '' };
 function setSyncStatus(kind, text) {
   syncRun.status = kind;
   const el = $('#sync-status');
-  if (!el) return;
-  el.textContent = text;
-  el.className = `sync-status ${kind}`;
+  if (el) {
+    el.textContent = text;
+    el.className = `sync-status ${kind}`;
+  }
+  if (kind === 'ok') ensureOddMonths();
 }
 
 async function cloudRequest(payload, key = sync.key) {
@@ -476,6 +479,17 @@ function newMark(action = '修改') {
   const d = new Date();
   return { '誰': sync.name || UNNAMED, '時間': `${isoDate(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`, '動作': action };
 }
+// 打勾時記下完成的時間（歷史紀錄用；修改標記被勾「已看過」就刪掉了，所以另外存）。取消完成就拿掉。跟電腦版 set_done_time 一樣
+function setDoneTime(item, done) {
+  if (done) {
+    const d = new Date();
+    item['完成時間'] = `${isoDate(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  } else {
+    delete item['完成時間'];
+  }
+  return item;
+}
+
 function isMine(mark) { return mark['誰'] === (sync.name || UNNAMED); }
 // 「3 小時 25 分鐘前新增」：一天內顯示幾小時幾分鐘前，超過一天顯示「2 天前（10/21 14:05）」。
 // 舊標記沒有記動作，一律當「修改」。電腦版 mark_ago_text 一樣。
@@ -694,6 +708,8 @@ function renderOverview() {
   return `
     <button class="report-entry" data-action="open-report"><img src="art/avatar.png" alt="">
       <span><b>📊 焙子月報</b><small>看看這個月的成績單</small></span><span class="report-entry-go">›</span></button>
+    <button class="report-entry history-entry" data-action="open-history"><span class="history-entry-icon">📜</span>
+      <span><b>歷史紀錄</b><small>以前完成的事、催件紀錄都在這裡</small></span><span class="report-entry-go">›</span></button>
     <div class="ov-sums">
       ${summary('本月還沒做完', '📋 本月待辦', withTasks.length ? `已完成 ${allDone}／${withTasks.length} 家` : '還沒設定項目', '')}
       ${summary('有截止日期', '⏰ 截止日期', deadlineText, urgent ? 'danger' : '')}
@@ -900,6 +916,7 @@ const holidays = (() => {
 })();
 // 這次開 App 抓過的年份；每次開都重抓一次（抓到之前先用快取），來源有修正才跟得上
 const holidayFetched = new Set();
+const holidayDone = new Set();   // 這次開 App 已經抓完（成功或失敗）的年份
 
 function isHoliday(d) {
   const days = holidays[d.getFullYear()];
@@ -909,6 +926,14 @@ function isHoliday(d) {
 async function loadHolidays(year) {
   if (holidayFetched.has(year)) return;
   holidayFetched.add(year);
+  try {
+    await fetchHolidays(year);
+  } finally {
+    holidayDone.add(year);
+  }
+}
+
+async function fetchHolidays(year) {
   try {
     const resp = await fetch(HOLIDAY_URL(year));
     if (!resp.ok) return;
@@ -980,6 +1005,10 @@ function renderCalendar() {
       <div class="cal-grid">
         ${['日', '一', '二', '三', '四', '五', '六'].map((w, i) => `<span class="cal-week${i === 0 || i === 6 ? ' weekend' : ''}">${w}</span>`).join('')}
         ${cells}
+      </div>
+      <div class="cal-tools">
+        <button class="btn small" data-action="open-history">📜 歷史紀錄</button>
+        <button class="btn small" data-action="odd-template">🔁 單數月固定行程</button>
       </div>
       <p class="cal-legend"><span><i class="dot todo"></i>待辦</span><span><i class="dot deadline"></i>截止日期</span><span><i class="dot urgent"></i>逾期／快到期</span><span>勾完成的不會出現</span><span>🐹 焙子印章＝已經過完的日子</span></p>
     </section>
@@ -2155,7 +2184,7 @@ const changes = {
   },
   'toggle-todo'(el) {
     const todo = state.todos.find(t => t.id === el.dataset.id);
-    if (todo) Object.assign(todo, { '完成': el.checked, '修改標記': newMark(el.checked ? '完成' : '取消完成') });
+    if (todo) Object.assign(setDoneTime(todo, el.checked), { '完成': el.checked, '修改標記': newMark(el.checked ? '完成' : '取消完成') });
     save();
     render();
     if (el.checked) cheer();
@@ -2177,7 +2206,7 @@ const changes = {
   'toggle-deadline'(el) {
     const company = el.dataset.company ? findCompany(el.dataset.company) : selectedCompany();
     const deadline = (company['截止日期'] || []).find(d => d.id === el.dataset.id);
-    if (deadline) Object.assign(deadline, { '完成': el.checked, '修改標記': newMark(el.checked ? '完成' : '取消完成') });
+    if (deadline) Object.assign(setDoneTime(deadline, el.checked), { '完成': el.checked, '修改標記': newMark(el.checked ? '完成' : '取消完成') });
     save();
     render();
     if (el.checked) cheer();
@@ -2527,6 +2556,7 @@ const TAB_SUBTITLES = {
   overview: '所有公司一次看 🏠',
   todo: '今天也辛苦了～焙子陪你 🐹',
   calendar: '這個月有什麼事 📆',
+  history: '以前做過的事 📜',
   progress: '看看每間公司的進度 📊',
   note: '想到什麼就記下來 📝',
   generate: '挑一間公司開始吧 💌',
@@ -3099,9 +3129,193 @@ function maybeShowMonthReport(tries = 0) {
 
 actions['open-report'] = () => openReportCard();
 
+// ───────────────────────── 單數月固定行程 ─────────────────────────
+// 規則在 scheduletools.js（跟電腦版 schedule_tools.py 一樣）。同步成功、手上是雲端最新資料時才放，
+// 兩台裝置才不會各放各的；雲端資料還沒套用（表單開著、選字中）就等下次
+function ensureOddMonths() {
+  if (pendingRemote || !hasAgreed() || !sync.key) return;
+  const today = new Date();
+  const months = ST.monthsToFill(today, state.settings[ST.ODD_DONE_KEY] || []);
+  if (ST.ODD_TEMPLATE_KEY in state.settings && !months.length) return;
+  for (const year of new Set(months.map(k => +k.slice(0, 4)))) {
+    // 那一年的放假日還沒抓到就先抓，下次同步成功（約 20 秒後）再放；真的抓不到才只看週末
+    if (!holidays[year] && !holidayDone.has(year)) { loadHolidays(year); return; }
+  }
+  const { changed, filled } = ST.ensureOddMonths(state.settings, state.companies, today, isHoliday);
+  if (!changed) return;
+  save();
+  if ($('#sheet-root').children.length) return;   // 表單開著不重畫，關掉後下次重畫就看得到
+  render();
+  if (filled.length) setTimeout(() => toast(`焙子把 ${filled.map(k => `${+k.slice(5)} 月`).join('、')}的固定行程放上行事曆了 🌻`, 3000), 600);
+}
+
+function oddTemplateItems() {
+  if (!(ST.ODD_TEMPLATE_KEY in state.settings)) {   // 還沒同步成功過也先用 11 月建好範本
+    state.settings[ST.ODD_TEMPLATE_KEY] = ST.seedTemplate(state.companies);
+    state.settings[ST.ODD_DONE_KEY] = state.settings[ST.ODD_DONE_KEY] || [ST.SEED_MONTH];
+    save();
+  }
+  const order = new Map(state.companies.map((c, i) => [c.id, i]));
+  return state.settings[ST.ODD_TEMPLATE_KEY].sort((a, b) => (+a['日'] - +b['日'])
+    || ((order.get(a['公司']) ?? 999) - (order.get(b['公司']) ?? 999)) || (a['開始時間'] || '').localeCompare(b['開始時間'] || ''));
+}
+
+function openOddTemplateSheet(editId = null) {
+  const items = oddTemplateItems();
+  const editing = items.find(x => x.id === editId) || null;
+  const done = [...(state.settings[ST.ODD_DONE_KEY] || [])].sort();
+  const last = done[done.length - 1] || ST.SEED_MONTH;
+  const companyName = id => { const c = findCompany(id); return c ? companyLabel(c) : '（公司已刪除）'; };
+  const rows = items.map(x => `
+    <div class="list-row${editing === x ? ' odd-editing' : ''}">
+      <span class="label"><span class="date-tag">每月 ${+x['日']} 日${todoTimeText(x) ? `　${todoTimeText(x)}` : ''}　${esc(companyName(x['公司']))}</span>${esc(x['標題'])}</span>
+      <button class="btn small" data-odd-edit="${esc(x.id)}">編輯</button>
+      <button class="btn danger small" data-odd-delete="${esc(x.id)}">刪除</button>
+    </div>`).join('');
+  const companyOptions = state.companies.map(c =>
+    `<option value="${esc(c.id)}"${(editing ? editing['公司'] === c.id : c.id === ui.companyId) ? ' selected' : ''}>${esc(companyLabel(c))}</option>`).join('');
+  const dayOptions = Array.from({ length: 31 }, (_, i) => i + 1).map(d =>
+    `<option value="${d}"${(editing ? +editing['日'] : 1) === d ? ' selected' : ''}>${d}</option>`).join('');
+  openSheet({
+    title: '🔁 單數月固定行程',
+    tall: true,
+    footer: '<button class="btn ghost" data-sheet-cancel>關閉</button>',
+    body: `
+      <p class="odd-intro">1、3、5、7、9、11 月會自動把下面這些放進截止日期（前一個月就先放好），遇到假日提前到前一個上班日。
+        已經放到 ${+last.slice(0, 4)} 年 ${+last.slice(5)} 月；這裡改了只影響之後的月份，已經放上去的請到行事曆或客戶進度改。雙數月沒有固定行程，請自己新增。</p>
+      <div class="odd-form">
+        <label class="field-label">${editing ? '修改這一筆' : '新增一筆'}</label>
+        <div class="input-row">
+          <select id="ot-company" class="input">${companyOptions}</select>
+          <span class="odd-day">每月 <select id="ot-day" class="input">${dayOptions}</select> 日</span>
+        </div>
+        <input id="ot-title" class="input" style="margin-top:8px" placeholder="要做的事（例如：營業稅申報完成）" value="${esc(editing ? editing['標題'] : '')}">
+        <label class="field-label">時間（可不填）</label>
+        ${timeRangeHtml('ot', editing ? editing['開始時間'] || '' : '', editing ? editing['結束時間'] || '' : '')}
+        <div class="odd-form-btns">
+          ${editing ? '<button class="btn ghost" data-odd-cancel>取消修改</button>' : ''}
+          <button class="btn primary" data-odd-save>${editing ? '儲存修改' : '新增'}</button>
+        </div>
+      </div>
+      <h3 class="cal-sub">共 ${items.length} 筆</h3>
+      ${rows || '<p class="odd-intro">還沒有固定行程，用上面新增</p>'}`,
+    onMount(overlay) {
+      overlay.querySelector('[data-sheet-cancel]').addEventListener('click', () => { closeSheet(); render(); });
+      overlay.querySelector('[data-odd-cancel]')?.addEventListener('click', () => openOddTemplateSheet());
+      overlay.querySelector('[data-odd-save]').addEventListener('click', () => {
+        const title = $('#ot-title').value.trim();
+        const company = $('#ot-company').value;
+        if (!title) { toast('請輸入要做的事'); return; }
+        if (!company) { toast('請選一間公司'); return; }
+        const time = readTimeRange('ot');
+        if (!time) return;
+        const values = { '公司': company, '標題': title, '日': +$('#ot-day').value, ...time };
+        if (editing) Object.assign(editing, values);
+        else items.push({ id: uid(), ...values });
+        save();
+        toast(editing ? '已儲存好囉～吱吱 🐹' : '新增好囉，之後的單數月都會放上去 🌻');
+        openOddTemplateSheet();
+      });
+      overlay.querySelectorAll('[data-odd-edit]').forEach(btn => btn.addEventListener('click', () => openOddTemplateSheet(btn.dataset.oddEdit)));
+      overlay.querySelectorAll('[data-odd-delete]').forEach(btn => btn.addEventListener('click', () => {
+        confirmTwice(btn, `odd-${btn.dataset.oddDelete}`, () => {
+          state.settings[ST.ODD_TEMPLATE_KEY] = items.filter(x => x.id !== btn.dataset.oddDelete);
+          save();
+          toast('刪掉了（已經放上行事曆的不會被刪）');
+          openOddTemplateSheet();
+        });
+      }));
+    },
+  });
+}
+actions['odd-template'] = () => openOddTemplateSheet();
+
+// ───────────────────────── 歷史紀錄 ─────────────────────────
+// 已完成的待辦、截止日期、月度待辦和催件紀錄，新的排前面（規則在 scheduletools.js）。
+// 手機下面的分頁已經 7 個，擠不下第 8 個，所以從總覽和行事曆的按鈕進來，左上「返回」回原本的分頁
+const HISTORY_PAGE = 100;
+const HISTORY_ICONS = { deadline: '⏰', todo: '📅', monthly: '📋', log: '💬' };
+ui.history = { kind: 'all', company: '', text: '', limit: HISTORY_PAGE, from: 'overview' };
+
+function historyListHtml() {
+  const h = ui.history;
+  const items = ST.filterHistory(ST.historyItems(state.companies, state.todos), h.kind, h.company, h.text);
+  if (!items.length) {
+    return emptyArtHtml(h.kind !== 'all' || h.company || h.text.trim() ? '找不到符合的紀錄' : '還沒有紀錄，完成的事情都會出現在這裡 🌻');
+  }
+  let html = `<p class="hist-count">共 ${items.length} 筆</p>`;
+  let lastMonth = null, lastDay = null;
+  for (const x of items.slice(0, h.limit)) {
+    const month = x.date.slice(0, 7), day = x.date.length === 10 ? x.date : '';
+    if (month !== lastMonth) {
+      if (lastMonth !== null) html += '</div>';
+      html += `<h3 class="hist-month">${+month.slice(0, 4)} 年 ${+month.slice(5)} 月</h3><div class="hist-group">`;
+      lastMonth = month; lastDay = null;
+    }
+    if (day !== lastDay) {
+      lastDay = day;
+      const d = parseIso(day);
+      html += `<div class="hist-day">${d ? `${d.getMonth() + 1}/${d.getDate()}（${WEEKDAY_CHARS[d.getDay()]}）` : '這個月的月度待辦'}</div>`;
+    }
+    const done = x.done_at ? `<span class="hist-done">✓ ${+x.done_at.slice(5, 7)}/${+x.done_at.slice(8, 10)} ${x.done_at.slice(11, 16)} 完成</span>` : '';
+    html += `<div class="hist-row"><span class="hist-icon">${HISTORY_ICONS[x.kind]}</span><span class="hist-text">${x.time ? `<span class="date-tag">${esc(x.time)}</span>` : ''}${x.company ? `<b>${esc(x.company)}</b>｜` : ''}${esc(x.text)}${done}</span></div>`;
+  }
+  html += '</div>';
+  if (items.length > h.limit) {
+    html += `<button class="btn ghost hist-more" data-action="history-more">再顯示 ${Math.min(HISTORY_PAGE, items.length - h.limit)} 筆（還有 ${items.length - h.limit} 筆）</button>`;
+  }
+  return html;
+}
+
+function renderHistory() {
+  const h = ui.history;
+  const names = [...new Set(state.companies.map(c => c['名稱']).filter(Boolean))];
+  if (h.company && !names.includes(h.company)) h.company = '';
+  return `
+    <section class="card">
+      <div class="hist-head">
+        <button class="btn small ghost" data-action="history-back">‹ 返回</button>
+        <h2 class="card-title">📜 歷史紀錄</h2>
+      </div>
+      <div class="ov-filters hist-kinds">${Object.entries(ST.HISTORY_KINDS).map(([k, v]) =>
+        `<button class="chip${k === h.kind ? ' selected' : ''}" data-action="history-kind" data-kind="${k}">${v}</button>`).join('')}</div>
+      <div class="input-row hist-filter">
+        <select id="history-company" class="input" data-change="history-company" aria-label="公司">
+          <option value="">全部公司</option>${names.map(n => `<option value="${esc(n)}"${n === h.company ? ' selected' : ''}>${esc(n)}</option>`).join('')}
+        </select>
+        <input id="history-search" class="input" type="search" placeholder="🔍 搜尋" value="${esc(h.text)}" enterkeyhint="search">
+      </div>
+      <div id="history-list">${historyListHtml()}</div>
+    </section>`;
+}
+
+actions['open-history'] = () => {
+  if (ui.tab !== 'history') ui.history.from = ui.tab;
+  ui.tab = 'history';
+  render();
+  window.scrollTo(0, 0);
+};
+actions['history-back'] = () => {
+  ui.tab = ui.history.from || 'overview';
+  render();
+  window.scrollTo(0, 0);
+};
+actions['history-kind'] = el => { ui.history.kind = el.dataset.kind; ui.history.limit = HISTORY_PAGE; render(); };
+actions['history-more'] = () => { ui.history.limit += HISTORY_PAGE; const list = $('#history-list'); if (list) list.innerHTML = historyListHtml(); };
+changes['history-company'] = el => { ui.history.company = el.value; ui.history.limit = HISTORY_PAGE; render(); };
+// 搜尋：只換下面的清單，不整頁重畫，輸入框和注音選字才不會被打斷
+let historySearchTimer = null;
+document.addEventListener('input', e => {
+  if (e.target.id !== 'history-search') return;
+  ui.history.text = e.target.value;
+  ui.history.limit = HISTORY_PAGE;
+  clearTimeout(historySearchTimer);
+  historySearchTimer = setTimeout(() => { const list = $('#history-list'); if (list) list.innerHTML = historyListHtml(); }, 250);
+});
+
 function render() {
   const view = $('#view');
-  const renderers = { overview: renderOverview, todo: renderTodo, calendar: renderCalendar, progress: renderProgress, note: renderNote, generate: renderGenerate, manage: renderManage };
+  const renderers = { overview: renderOverview, todo: renderTodo, calendar: renderCalendar, progress: renderProgress, note: renderNote, generate: renderGenerate, manage: renderManage, history: renderHistory };
   // 整頁重畫時保留還沒送出的輸入框內容和游標所在的欄位（例如打到一半，雲端剛好同步進來）
   const drafts = {};
   view.querySelectorAll('input.input[id], select.input[id]').forEach(el => { drafts[el.id] = el.value; });
