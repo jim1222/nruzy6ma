@@ -19,9 +19,10 @@
   const DRAGON_BOAT = ['2027-06-09', '2028-05-28', '2029-06-16', '2030-06-05'];
   const MID_AUTUMN = ['2027-09-15', '2028-10-03', '2029-09-22', '2030-09-12'];
 
-  const PERIODS = { morning: '晨光', afternoon: '下午', night: '晚上' };
+  const PERIODS = { morning: '早上', noon: '中午', afternoon: '下午', night: '晚上' };
   const PERIOD_GREETINGS = {
     morning: '早安～今天也一起加油 ☀️',
+    noon: '中午了，記得好好吃飯 🍱',
     afternoon: '午安～喝口水休息一下 🧋',
     night: '晚上了，辛苦了一整天 🌙',
   };
@@ -59,8 +60,9 @@
 
   function periodOf(now) {
     const hm = now.getHours() * 60 + now.getMinutes();
-    if (hm >= 300 && hm < 720) return 'morning';
-    if (hm >= 720 && hm < 1080) return 'afternoon';
+    if (hm >= 300 && hm < 660) return 'morning';
+    if (hm >= 660 && hm < 840) return 'noon';
+    if (hm >= 840 && hm < 1080) return 'afternoon';
     return 'night';
   }
 
@@ -97,12 +99,73 @@
     return e ? e[3] : '';
   }
 
-  function greeting(now) {
-    const h = holidayOn(now);
-    return h ? HOLIDAYS[h][1] : PERIOD_GREETINGS[periodOf(now)];
+  // ── 天氣（台北，Open-Meteo 的 WMO 天氣代碼；說明在 theme_rules.py）──
+  const WEATHER_URL = 'https://api.open-meteo.com/v1/forecast?latitude=25.04&longitude=121.53&current=weather_code,temperature_2m&timezone=Asia%2FTaipei';
+  const WEATHER_REFRESH_MINUTES = 30;
+  const WEATHER_NAMES = { clear: '晴天', cloudy: '多雲', fog: '起霧', rain: '下雨', storm: '雷雨', snow: '下雪' };
+  const WEATHER_GREETINGS = {
+    rain: '外面下雨了，記得帶傘 ☔',
+    storm: '外面在打雷，待在室內喝杯熱茶 ⛈️',
+    snow: '下雪了！穿暖一點 ⛄',
+    fog: '外面霧濛濛的，路上小心 🌫️',
+  };
+
+  function weatherKind(code) {
+    if (code === null || code === undefined) return 'clear';
+    code = Math.trunc(+code);
+    if (code === 0 || code === 1) return 'clear';
+    if (code === 2 || code === 3) return 'cloudy';
+    if (code === 45 || code === 48) return 'fog';
+    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return 'rain';
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return 'snow';
+    if (code >= 95) return 'storm';
+    return 'cloudy';
   }
 
-  const api = { HOLIDAYS, PERIODS, TIME_EVENTS, holidayOn, periodOf, rainbowTime, eventsToday, dueEvent, eventMessage, greeting };
+  function greeting(now, weather = null) {
+    const h = holidayOn(now);
+    if (h) return HOLIDAYS[h][1];
+    if (WEATHER_GREETINGS[weather]) return WEATHER_GREETINGS[weather];
+    return PERIOD_GREETINGS[periodOf(now)];
+  }
+
+  // ── 喝水、吃藥提醒（規則說明在 theme_rules.py）──
+  const WATER_FIRST = 9 * 60 + 15, WATER_LAST = 17 * 60 + 30, WATER_EVERY = 45;
+  const WATER_SLOTS = [];
+  for (let m = WATER_FIRST; m <= WATER_LAST; m += WATER_EVERY) WATER_SLOTS.push(`${pad(Math.floor(m / 60))}:${pad(m % 60)}`);
+  const MEDICINE_WEEKDAYS = [1, 3, 5];   // 星期一、三、五（JS getDay）
+  const MEDICINE_TIME = '09:00';
+  const SNOOZE_MINUTES = 10;
+  const REMINDER_TEXT = {
+    water: ['喝水時間到了～', '焙子幫你倒好水了，喝一口再繼續吧 💧', '喝了'],
+    medicine: ['記得吃藥喔！', '今天是吃藥的日子，焙子提醒你 💊', '吃了'],
+  };
+  const hmOf = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+  function waterSlot(now) {
+    const hm = now.getHours() * 60 + now.getMinutes();
+    for (const slot of [...WATER_SLOTS].reverse()) {
+      const m = +slot.slice(0, 2) * 60 + +slot.slice(3);
+      if (m <= hm && hm < m + WATER_EVERY) return slot;
+    }
+    return null;
+  }
+
+  function reminderDue(now, waterDone, medicineDates, snooze) {
+    const hm = hmOf(now);
+    if (MEDICINE_WEEKDAYS.includes(now.getDay()) && hm >= MEDICINE_TIME && !medicineDates.includes(iso(now))
+      && hm >= (snooze.medicine || '')) return 'medicine';
+    const slot = now.getDay() >= 1 && now.getDay() <= 5 ? waterSlot(now) : null;   // 只有星期一到五
+    if (slot && !waterDone.includes(slot) && hm >= (snooze.water || '')) return 'water';
+    return null;
+  }
+
+  function snoozeUntil(now) {
+    const later = new Date(now.getTime() + SNOOZE_MINUTES * 60000);
+    return later.getDate() !== now.getDate() ? '23:59' : hmOf(later);
+  }
+
+  const api = { WEATHER_URL, WEATHER_REFRESH_MINUTES, WEATHER_NAMES, weatherKind, WATER_SLOTS, REMINDER_TEXT, waterSlot, reminderDue, snoozeUntil, HOLIDAYS, PERIODS, TIME_EVENTS, holidayOn, periodOf, rainbowTime, eventsToday, dueEvent, eventMessage, greeting };
   global.ThemeRules = api;
 
   if (typeof module !== 'undefined' && require.main === module) {
@@ -111,7 +174,12 @@
     for (const c of cases) {
       const [d, t] = c.now.split('T');
       const now = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10), +t.slice(0, 2), +t.slice(3, 5));
-      const got = { holiday: holidayOn(now), period: periodOf(now), rainbow: rainbowTime(now), due: dueEvent(now, c.seen || []), greeting: greeting(now) };
+      const got = { holiday: holidayOn(now), period: periodOf(now), rainbow: rainbowTime(now), due: dueEvent(now, c.seen || []), greeting: greeting(now, c.weather || null) };
+      if ('code' in c) got.kind = weatherKind(c.code);
+      if (c.reminder) {
+        got.reminder = reminderDue(now, c.reminder.water, c.reminder.medicine, c.reminder.snooze);
+        got.slot = waterSlot(now);
+      }
       if (JSON.stringify(got) !== JSON.stringify(c.expect)) {
         fails++;
         console.log('✗', c.now, '\n  得到', JSON.stringify(got), '\n  應該', JSON.stringify(c.expect));

@@ -895,3 +895,111 @@ body[data-period="night"] .topbar { background: rgba(255, 255, 255, .82); }
 .fx-preview select { font-size: 12px; }
 .fx-preview-btns { display: flex; flex-wrap: wrap; gap: 3px; }
 .fx-preview-btns button { font-size: 11px; padding: 3px 5px; border: 1px solid var(--panel-border); border-radius: 8px; background: #fff; }
+
+/* ── 中午（11:00~14:00 明亮暖黃）── */
+body[data-period="noon"] .fx-sky { background: linear-gradient(180deg, #FFF3C4 0%, #FFF8E0 45%, #F3FAFF 100%); }
+body[data-period="noon"] .fx-glow.g1 { background: #FFE58A; }
+body[data-period="noon"] .fx-glow.g2 { background: #FFD1B8; }
+body[data-period="noon"] .fx-glow.g3 { background: #C8F0FF; }
+
+/* ── 天氣（effects.js buildWeather）── */
+.fx-weather { position: absolute; inset: 0; }
+body[data-weather="cloudy"] .fx-sky { filter: saturate(.75) brightness(.97); }
+body[data-weather="fog"] .fx-sky { filter: saturate(.5) brightness(1.02); }
+body[data-weather="rain"] .fx-sky, body[data-weather="storm"] .fx-sky { filter: saturate(.55) brightness(.88); }
+body[data-weather="rain"] .fx-drop:not(.bubble), body[data-weather="storm"] .fx-drop:not(.bubble) { display: none; }
+.fx-raindrop { position: absolute; top: -30px; width: 1.6px; border-radius: 2px; background: linear-gradient(transparent, rgba(120, 160, 210, .75));
+  transform: rotate(12deg); animation: fx-rain linear infinite; }
+body[data-period="night"] .fx-raindrop { background: linear-gradient(transparent, rgba(200, 215, 255, .7)); }
+@keyframes fx-rain { to { transform: translate(-22vh, calc(100vh + 60px)) rotate(12deg); } }
+.fx-flash { position: absolute; inset: 0; background: #fff; opacity: 0; animation: fx-flash 9s infinite; }
+@keyframes fx-flash { 0%, 60%, 64%, 100% { opacity: 0; } 61% { opacity: .55; } 62% { opacity: .1; } 63% { opacity: .4; } }
+.fx-snow { position: absolute; top: -12px; width: var(--sz); height: var(--sz); border-radius: 50%; background: #fff;
+  box-shadow: 0 0 4px rgba(255, 255, 255, .9); animation-name: fx-fall, fx-sway; animation-timing-function: linear, ease-in-out;
+  animation-iteration-count: infinite; animation-direction: normal, alternate; }
+.fx-star { position: absolute; width: var(--sz); height: var(--sz); border-radius: 50%; background: #FFFBE6; box-shadow: 0 0 6px 1px rgba(255, 250, 220, .8);
+  animation: fx-twinkle ease-in-out infinite alternate; }
+.fx-sunrays { position: absolute; right: -30vw; top: -30vw; width: 90vw; height: 90vw; border-radius: 50%; opacity: .35;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 245, 200, .9) 0 6deg, transparent 6deg 18deg);
+  -webkit-mask: radial-gradient(circle, #000 20%, transparent 70%); mask: radial-gradient(circle, #000 20%, transparent 70%); animation: fx-spin 80s linear infinite; }
+body[data-period="afternoon"] .fx-sunrays { opacity: .25; }
+@keyframes fx-spin { to { transform: rotate(360deg); } }
+.fx-cloud { position: absolute; left: -40vw; width: 200px; height: 60px; transform: scale(var(--sc)); animation: fx-cloud linear infinite;
+  background: radial-gradient(ellipse 50px 32px at 60px 38px, rgba(255, 255, 255, .85) 60%, transparent 62%),
+              radial-gradient(ellipse 46px 40px at 105px 30px, rgba(255, 255, 255, .85) 60%, transparent 62%),
+              radial-gradient(ellipse 50px 30px at 145px 40px, rgba(255, 255, 255, .85) 60%, transparent 62%);
+  filter: blur(2px); }
+body[data-weather="rain"] .fx-cloud, body[data-weather="storm"] .fx-cloud { filter: blur(2px) brightness(.85) saturate(.4); }
+body[data-period="night"] .fx-cloud { opacity: .35; }
+@keyframes fx-cloud { to { transform: translateX(140vw) scale(var(--sc)); } }
+.fx-fog { position: absolute; left: -50%; width: 200%; height: 40%; top: 30%; background: radial-gradient(ellipse at center, rgba(255, 255, 255, .55), transparent 70%);
+  animation: fx-drift 30s ease-in-out infinite alternate; }
+.fx-fog.f2 { top: 60%; animation-duration: 42s; animation-delay: -12s; }
+
+/* ── 動態島：左邊時段、斜切右邊天氣 ── */
+.island { position: absolute; left: 50%; bottom: -17px; transform: translateX(-50%); z-index: 3; display: flex; width: 214px; height: 34px;
+  border-radius: 17px; overflow: hidden; background: #1F1D2B; box-shadow: 0 4px 14px rgba(30, 20, 60, .28), inset 0 0 0 1.5px rgba(255, 255, 255, .5);
+  font-size: 12px; color: #fff; pointer-events: none; }
+.island > div { position: relative; flex: 1; display: flex; align-items: center; gap: 4px; padding: 0 10px; overflow: hidden; }
+.island-time { clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); margin-right: -8px; z-index: 1; }
+.island-weather { clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%); margin-left: -8px; justify-content: flex-end; padding-left: 18px !important; }
+.island-scene { position: absolute; inset: 0; z-index: -1; transition: background 1.5s; }
+.island b { font-size: 13px; letter-spacing: .3px; }
+.island small { opacity: .85; font-size: 11px; }
+.island-icon { font-size: 16px; line-height: 1; display: inline-block; animation: island-bob 3s ease-in-out infinite; }
+@keyframes island-bob { 50% { transform: translateY(-2px) rotate(-6deg); } }
+.island[data-period="morning"] .island-time .island-scene { background: linear-gradient(90deg, #7FC4F0, #FFC9A0); }
+.island[data-period="noon"] .island-time .island-scene { background: linear-gradient(90deg, #2E9BE0, #E9A92A); }
+.island[data-period="afternoon"] .island-time .island-scene { background: linear-gradient(90deg, #F59A6B, #C67DB8); }
+.island[data-period="night"] .island-time .island-scene { background: linear-gradient(90deg, #232657, #4B3F86); }
+.island[data-weather="clear"] .island-weather .island-scene { background: linear-gradient(90deg, #FFB648, #FFDE7A); }
+.island[data-weather="clear"][data-period="night"] .island-weather .island-scene { background: linear-gradient(90deg, #3A3D7A, #2A2C5C); }
+.island[data-weather="cloudy"] .island-weather .island-scene { background: linear-gradient(90deg, #9AAABB, #C9D3DE); }
+.island[data-weather="fog"] .island-weather .island-scene { background: linear-gradient(90deg, #B7BEC7, #E0E4E8); }
+.island[data-weather="rain"] .island-weather .island-scene { background: linear-gradient(90deg, #5A7393, #7F98B5); }
+.island[data-weather="storm"] .island-weather .island-scene { background: linear-gradient(90deg, #3C3F5C, #6A5E86); animation: island-flash 5s infinite; }
+.island[data-weather="snow"] .island-weather .island-scene { background: linear-gradient(90deg, #A9C9E8, #E8F3FF); }
+.island[data-weather="cloudy"], .island[data-weather="fog"], .island[data-weather="snow"] { }
+.island[data-weather="fog"] .island-weather, .island[data-weather="snow"] .island-weather, .island[data-weather="cloudy"] .island-weather,
+.island[data-weather="clear"]:not([data-period="night"]) .island-weather { color: #3A3348; }
+@keyframes island-flash { 0%, 70%, 74%, 100% { filter: none; } 71%, 73% { filter: brightness(2.2); } }
+.topbar { margin-bottom: 18px; }
+@media (prefers-reduced-motion: reduce) { .island-icon { animation: none; } }
+
+/* ── 喝水、吃藥提醒小視窗 ── */
+.rm-overlay { position: fixed; inset: 0; z-index: 85; display: flex; align-items: center; justify-content: center; padding: 20px;
+  background: rgba(40, 30, 60, .35); animation: rm-in .3s ease-out; }
+.rm-card { width: 100%; max-width: 330px; background: #fff; border-radius: 26px; padding: 18px 18px 16px; text-align: center;
+  box-shadow: 0 18px 50px rgba(40, 20, 80, .3); animation: rm-pop .5s cubic-bezier(.2, 1.6, .4, 1); }
+.rm-water .rm-card { background: linear-gradient(180deg, #E6F6FF, #fff 60%); }
+.rm-medicine .rm-card { background: linear-gradient(180deg, #FFEAF1, #fff 60%); }
+.rm-card h2 { margin: 6px 0 4px; font-size: 21px; color: var(--blue-text); }
+.rm-medicine h2 { color: #E5668E; }
+.rm-card p { margin: 0 0 14px; color: var(--text-light); font-size: 14px; }
+.rm-btns { display: flex; gap: 10px; }
+.rm-btns .btn { flex: 1; }
+.rm-stage { position: relative; height: 140px; }
+.rm-baozi { position: absolute; left: 22px; bottom: 6px; width: 104px; height: 104px; border-radius: 50%; border: 4px solid #fff;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .15); animation: rm-bob 1.6s ease-in-out infinite; }
+.rm-cup { position: absolute; right: 30px; bottom: 6px; width: 92px; height: 92px; }
+.rm-cup img { position: relative; width: 100%; z-index: 1; }
+.rm-wave { position: absolute; left: 20%; right: 20%; bottom: 14%; height: 10px; border-radius: 50%; background: rgba(120, 200, 255, .6); animation: rm-wave 1.2s ease-in-out infinite; }
+.rm-fall { position: absolute; right: 66px; top: -10px; width: 22px; opacity: 0; animation: rm-fall 1.8s ease-in infinite; }
+.rm-fall:nth-of-type(2) { animation-delay: .6s; right: 52px; }
+.rm-fall:nth-of-type(3) { animation-delay: 1.2s; right: 80px; }
+.rm-pill { position: absolute; right: 34px; bottom: 16px; width: 84px; animation: rm-hop 1.4s ease-in-out infinite; }
+.rm-pill img { width: 100%; }
+.rm-spark { position: absolute; width: 30px; opacity: 0; animation: rm-spark 1.8s ease-in-out infinite; }
+.rm-spark:nth-of-type(1) { right: 20px; top: 8px; }
+.rm-spark:nth-of-type(2) { right: 110px; top: 20px; animation-delay: .6s; }
+.rm-spark:nth-of-type(3) { right: 70px; top: -4px; animation-delay: 1.2s; }
+@keyframes rm-in { from { opacity: 0; } }
+@keyframes rm-pop { from { transform: scale(.6); opacity: 0; } }
+@keyframes rm-bob { 50% { transform: translateY(-6px) rotate(-3deg); } }
+@keyframes rm-wave { 50% { transform: scaleX(.85) translateY(-3px); } }
+@keyframes rm-fall { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(86px) scale(.7); opacity: 0; } }
+@keyframes rm-hop { 0%, 100% { transform: translateY(0) rotate(-10deg); } 40% { transform: translateY(-26px) rotate(14deg); } 60% { transform: translateY(-18px) rotate(8deg); } }
+@keyframes rm-spark { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1.1) rotate(20deg); } }
+.ev-drop { position: absolute; top: -50px; animation: ev-confetti ease-in both; }
+.ev-drop img { width: var(--sz); }
+.topbar { padding-bottom: 26px; }
