@@ -511,6 +511,7 @@
     tap(e) {
       const r = this.cv.getBoundingClientRect();
       const x = e.clientX - r.left, y = e.clientY - r.top;
+      if (window.AqEvents && window.AqEvents.press(x, y)) return;   // 事件裡可以點的東西優先
       for (let i = this.coins.length - 1; i >= 0; i--) {         // 撿棉花糖
         const c = this.coins[i];
         if (Math.hypot(c.x - x, c.y - y) < 26) { this.pickCoin(i); return; }
@@ -527,7 +528,10 @@
       this.float(c.x, c.y - 18, `+${c.v}`, '#E8739B');
       this.hud();
     },
-    float(x, y, text, color) { this.floats.push({ x, y, text, color, t: 0 }); },
+    float(x, y, text, color) {        // 字不要超出魚缸左右邊
+      const half = Math.min(this.W / 2 - 4, text.length * 8 + 6);
+      this.floats.push({ x: Math.min(Math.max(x, half), this.W - half), y: Math.max(y, 18), text, color, t: 0 });
+    },
     frame(t) {
       if (!this.open) return;
       const dt = Math.min(0.05, (t - this.last) / 1000);
@@ -542,6 +546,7 @@
       requestAnimationFrame((tt) => this.frame(tt));
     },
     step(dt, T) {
+      if (window.AqEvents) window.AqEvents.step(dt);
       const fish = Tank.fish();
       const alive = new Set(fish.map((f) => f.uid));
       for (const uid of Object.keys(this.actors)) if (!alive.has(uid)) delete this.actors[uid];
@@ -561,13 +566,14 @@
           target = this.pellets.reduce((b, p) => (!b || Math.hypot(p.x - a.x, p.y - a.y) < Math.hypot(b.x - a.x, b.y - a.y) ? p : b), null);
         }
         if (target) { a.tx = target.x; a.ty = target.y; a.wait = 0; }
+        else if (a.party) { a.tx = a.party[0]; a.ty = a.party[1]; a.wait = 0; }   // 魚群派對：繞圈
         else if (a.tx === null || (Math.hypot(a.tx - a.x, a.ty - a.y) < 6)) {
           a.wait -= dt;
           if (a.wait <= 0) { a.tx = rand(w * 0.5, this.W - w * 0.5); a.ty = rand(this.H * 0.1, this.sandY - w * 0.4); a.wait = rand(0.5, 3); }
         }
         if (a.tx !== null) {
           const dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy);
-          const sp = (target ? 95 : 32) * a.speed * this.scale / 1.6;
+          const sp = (target ? 95 : a.party ? 120 : 32) * a.speed * this.scale / 1.6;
           if (d > 1) { a.x += dx / d * Math.min(d, sp * dt); a.y += dy / d * Math.min(d, sp * dt); }
           if (Math.abs(dx) > 3) a.facing = dx > 0 ? 1 : -1;
           if (target && d < w * 0.3) {
@@ -674,6 +680,7 @@
         const s = 22 + Math.sin(T * 4 + c.x) * 1.5;
         g.drawImage(marsh, c.x - s / 2, c.y - s, s, s);
       }
+      if (window.AqEvents) window.AqEvents.draw(g, T);
       // 飄字
       g.textAlign = 'center'; g.font = 'bold 15px "jf-openhuninn", sans-serif';
       for (const fl of this.floats) {
