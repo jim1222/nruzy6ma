@@ -822,8 +822,8 @@ body[data-period="night"] .fx-glow.g3 { background: #5E8FD6; }
   box-shadow: 0 0 30px 10px rgba(255, 240, 190, .45), inset -10px -6px 0 rgba(230, 215, 170, .6); opacity: 0; transition: opacity 2s; }
 body[data-period="night"] .fx-moon { opacity: 1; }
 /* 背景浮水印：平常日是原本的小手印（使用者喜歡這個）；節日換成那個節日的圖案（單色遮罩，用主色的淡色） */
-.fx-paws { position: absolute; inset: 0; opacity: .5; background-size: 120px 120px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%23D6E6F7' transform='rotate(-18 30 30)'%3E%3Cellipse cx='30' cy='36' rx='9' ry='7.5'/%3E%3Ccircle cx='19' cy='25' r='3.6'/%3E%3Ccircle cx='26' cy='20' r='3.6'/%3E%3Ccircle cx='34' cy='20' r='3.6'/%3E%3Ccircle cx='41' cy='25' r='3.6'/%3E%3C/g%3E%3Cg fill='%23D6E6F7' transform='rotate(16 90 90)'%3E%3Cellipse cx='90' cy='96' rx='9' ry='7.5'/%3E%3Ccircle cx='79' cy='85' r='3.6'/%3E%3Ccircle cx='86' cy='80' r='3.6'/%3E%3Ccircle cx='94' cy='80' r='3.6'/%3E%3Ccircle cx='101' cy='85' r='3.6'/%3E%3C/g%3E%3C/svg%3E"); }
+.fx-paws { position: absolute; inset: 0; opacity: .5; background-size: 200px 200px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Cg fill='%23D6E6F7' transform='translate(62 142) rotate(35)'%3E%3Cellipse cx='0' cy='6' rx='9' ry='7.5'/%3E%3Ccircle cx='-11' cy='-5' r='3.6'/%3E%3Ccircle cx='-4' cy='-10' r='3.6'/%3E%3Ccircle cx='4' cy='-10' r='3.6'/%3E%3Ccircle cx='11' cy='-5' r='3.6'/%3E%3C/g%3E%3Cg fill='%23D6E6F7' transform='translate(128 66) rotate(35)'%3E%3Cellipse cx='0' cy='6' rx='9' ry='7.5'/%3E%3Ccircle cx='-11' cy='-5' r='3.6'/%3E%3Ccircle cx='-4' cy='-10' r='3.6'/%3E%3Ccircle cx='4' cy='-10' r='3.6'/%3E%3Ccircle cx='11' cy='-5' r='3.6'/%3E%3C/g%3E%3C/svg%3E"); }
 body[data-period="night"] .fx-paws { opacity: .08; }
 body[data-holiday]:not([data-holiday=""]) .fx-paws { opacity: 1; background: color-mix(in srgb, var(--pink-dark) 18%, transparent);
   -webkit-mask: url("art/fx2/mark_christmas.png") 0 0 / 300px 300px repeat; mask: url("art/fx2/mark_christmas.png") 0 0 / 300px 300px repeat; }
