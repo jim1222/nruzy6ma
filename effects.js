@@ -372,7 +372,10 @@
     return '<div class="rm-burst">' + Array.from({ length: 6 }, (_, i) =>
       `<img src="art/fx2/${star}.png" alt="" style="--a:${i * 60 + rand(-12, 12)}deg;--d:${rand(38, 56)}px">`).join('') + '</div>';
   }
+  // 喝水、吃藥提醒是電腦版專屬：手機不跳（吃藥紀錄一樣會從電腦版同步過來）
+  const REMINDERS_ON_PHONE = false;
   function checkReminders() {
+    if (!REMINDERS_ON_PHONE) return;
     const tabbar = document.querySelector('.tabbar');
     if (!tabbar || tabbar.hidden || fake.time || fake.date) return;   // 歡迎／設定畫面先不跳
     const r = remindState();
@@ -431,8 +434,7 @@
       <select data-fx="date"><option value="">今天（平常日）</option>${holidays}</select>
       <select data-fx="time"><option value="">現在</option><option value="09:00">早上</option><option value="12:30">中午</option><option value="15:30">下午</option><option value="21:00">晚上</option></select>
       <select data-fx="weather"><option value="">真的天氣</option>${Object.entries(TR.WEATHER_NAMES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
-      <div class="fx-preview-btns"><button data-fx-remind="water">💧喝水提醒</button><button data-fx-remind="medicine">💊吃藥提醒</button></div>
-      <div class="fx-preview-btns">${events.map(k => `<button data-fx-play="${k}">${names[k]}</button>`).join('')}</div>`;
+            <div class="fx-preview-btns">${events.map(k => `<button data-fx-play="${k}">${names[k]}</button>`).join('')}</div>`;
     panel.addEventListener('change', e => {
       const t = e.target.dataset.fx;
       if (t) { fake[t] = e.target.value || null; applied = null; applyTheme(); updateGreeting(); }
