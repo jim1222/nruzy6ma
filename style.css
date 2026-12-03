@@ -821,16 +821,20 @@ body[data-period="night"] .fx-glow.g3 { background: #5E8FD6; }
 .fx-moon { position: absolute; right: 9vw; top: 90px; width: 54px; height: 54px; border-radius: 50%; background: #FFF6D8;
   box-shadow: 0 0 30px 10px rgba(255, 240, 190, .45), inset -10px -6px 0 rgba(230, 215, 170, .6); opacity: 0; transition: opacity 2s; }
 body[data-period="night"] .fx-moon { opacity: 1; }
-/* 背景浮水印：平常日葵瓜子，節日換成那個節日的圖案（make_fx2_art.py 產生的底紋） */
-.fx-paws { position: absolute; inset: 0; background: url("art/fx2/seed_tile.png") 0 0 / 260px 260px repeat; }
-body[data-holiday="newyear"] .fx-paws { background-image: url("art/fx2/mark_newyear.png"); }
-body[data-holiday="lunar"] .fx-paws { background-image: url("art/fx2/mark_lunar.png"); }
-body[data-holiday="valentine"] .fx-paws { background-image: url("art/fx2/mark_valentine.png"); }
-body[data-holiday="dragonboat"] .fx-paws { background-image: url("art/fx2/mark_dragonboat.png"); }
-body[data-holiday="midautumn"] .fx-paws { background-image: url("art/fx2/mark_midautumn.png"); }
-body[data-holiday="halloween"] .fx-paws { background-image: url("art/fx2/mark_halloween.png"); }
-body[data-holiday="christmas"] .fx-paws { background-image: url("art/fx2/mark_christmas.png"); }
-body[data-period="night"] .fx-paws { opacity: .35; }
+/* 背景浮水印：平常日是原本的小手印（使用者喜歡這個）；節日換成那個節日的圖案（單色遮罩，用主色的淡色） */
+.fx-paws { position: absolute; inset: 0; opacity: .5; background-size: 120px 120px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%23D6E6F7' transform='rotate(-18 30 30)'%3E%3Cellipse cx='30' cy='36' rx='9' ry='7.5'/%3E%3Ccircle cx='19' cy='25' r='3.6'/%3E%3Ccircle cx='26' cy='20' r='3.6'/%3E%3Ccircle cx='34' cy='20' r='3.6'/%3E%3Ccircle cx='41' cy='25' r='3.6'/%3E%3C/g%3E%3Cg fill='%23D6E6F7' transform='rotate(16 90 90)'%3E%3Cellipse cx='90' cy='96' rx='9' ry='7.5'/%3E%3Ccircle cx='79' cy='85' r='3.6'/%3E%3Ccircle cx='86' cy='80' r='3.6'/%3E%3Ccircle cx='94' cy='80' r='3.6'/%3E%3Ccircle cx='101' cy='85' r='3.6'/%3E%3C/g%3E%3C/svg%3E"); }
+body[data-period="night"] .fx-paws { opacity: .08; }
+body[data-holiday]:not([data-holiday=""]) .fx-paws { opacity: 1; background: color-mix(in srgb, var(--pink-dark) 18%, transparent);
+  -webkit-mask: url("art/fx2/mark_christmas.png") 0 0 / 300px 300px repeat; mask: url("art/fx2/mark_christmas.png") 0 0 / 300px 300px repeat; }
+body[data-holiday]:not([data-holiday=""])[data-period="night"] .fx-paws { background: rgba(230, 225, 255, .12); }
+body[data-holiday="newyear"] .fx-paws { -webkit-mask-image: url("art/fx2/mark_newyear.png"); mask-image: url("art/fx2/mark_newyear.png"); }
+body[data-holiday="lunar"] .fx-paws { -webkit-mask-image: url("art/fx2/mark_lunar.png"); mask-image: url("art/fx2/mark_lunar.png"); }
+body[data-holiday="valentine"] .fx-paws { -webkit-mask-image: url("art/fx2/mark_valentine.png"); mask-image: url("art/fx2/mark_valentine.png"); }
+body[data-holiday="dragonboat"] .fx-paws { -webkit-mask-image: url("art/fx2/mark_dragonboat.png"); mask-image: url("art/fx2/mark_dragonboat.png"); }
+body[data-holiday="midautumn"] .fx-paws { -webkit-mask-image: url("art/fx2/mark_midautumn.png"); mask-image: url("art/fx2/mark_midautumn.png"); }
+body[data-holiday="halloween"] .fx-paws { -webkit-mask-image: url("art/fx2/mark_halloween.png"); mask-image: url("art/fx2/mark_halloween.png"); }
+body[data-holiday="christmas"] .fx-paws { -webkit-mask-image: url("art/fx2/mark_christmas.png"); mask-image: url("art/fx2/mark_christmas.png"); }
 .fx-mote { position: absolute; width: var(--sz); height: var(--sz); border-radius: 50%; background: #fff;
   box-shadow: 0 0 6px 2px rgba(255, 255, 255, .8); animation: fx-twinkle ease-in-out infinite alternate; }
 body[data-period="afternoon"] .fx-mote { background: #FFF3D6; box-shadow: 0 0 6px 2px rgba(255, 220, 160, .8); }
