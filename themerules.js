@@ -14,6 +14,21 @@
     halloween: ['萬聖節', '不給糖就搗蛋～萬聖節快樂 🎃', '#F59A55', '#FFE6D2'],
     christmas: ['聖誕節', '聖誕快樂～焙子送你一棵樹 🎄', '#F2777A', '#E3F4E6'],
   };
+  // 節日整套配色（說明在 theme_rules.py）
+  const HOLIDAY_PALETTE_KEYS = ['main', 'main_light', 'second', 'second_light', 'title', 'sky_top', 'sky_bottom', 'glow1', 'glow2', 'glow3'];
+  const HOLIDAY_PALETTES = {
+    newyear: ['#F28CB1', '#FFE3EC', '#E2B064', '#FFF1D6', '#B0803A', '#FFF0F4', '#FFF8EC', '#FFD3E2', '#FFE7B8', '#F3E4FF'],
+    lunar: ['#E0656A', '#FFE1DC', '#D9A441', '#FFF0D2', '#B5453F', '#FFEDE6', '#FFF7EA', '#FFC9C2', '#FFE2A8', '#FFD9CF'],
+    valentine: ['#F07AA0', '#FFE0EA', '#B9A1F0', '#EEE7FF', '#C04F7C', '#FFECF3', '#F7F0FF', '#FFC7DA', '#E3D6FF', '#FFDDE8'],
+    dragonboat: ['#5DB585', '#DDF3E4', '#C9A86A', '#F5EEDC', '#3E8A60', '#E8F7EE', '#FBF7EC', '#C6EED6', '#E9F2C9', '#D6EFE6'],
+    midautumn: ['#E9A94A', '#FFF1D6', '#7E86C9', '#E6E8FA', '#5A62A8', '#FFF4DC', '#EEF0FB', '#FFE2A6', '#D9DCF7', '#FFEFD0'],
+    halloween: ['#EE8D48', '#FFE6D2', '#9A7BD0', '#EDE5FA', '#7656B0', '#FFEBDD', '#F1EAFB', '#FFD2AE', '#DCCEF6', '#FFE3C9'],
+    christmas: ['#E26D70', '#FFE2E2', '#5FAE85', '#DDF2E5', '#3F8A64', '#EAF6EF', '#FFF1F1', '#FFD0D0', '#C8EBD6', '#FFF0D8'],
+  };
+  function holidayPalette(key) {
+    const colors = HOLIDAY_PALETTES[key];
+    return colors ? Object.fromEntries(HOLIDAY_PALETTE_KEYS.map((k, i) => [k, colors[i]])) : null;
+  }
   const FIXED_HOLIDAYS = { '01-01': 'newyear', '02-14': 'valentine', '10-31': 'halloween', '12-24': 'christmas', '12-25': 'christmas' };
   const LUNAR_NEW_YEAR = { 2027: '2027-02-06', 2028: '2028-01-26', 2029: '2029-02-13', 2030: '2030-02-03' };
   const DRAGON_BOAT = ['2027-06-09', '2028-05-28', '2029-06-16', '2030-06-05'];
@@ -165,7 +180,7 @@
     return later.getDate() !== now.getDate() ? '23:59' : hmOf(later);
   }
 
-  const api = { WEATHER_URL, WEATHER_REFRESH_MINUTES, WEATHER_NAMES, weatherKind, WATER_SLOTS, REMINDER_TEXT, waterSlot, reminderDue, snoozeUntil, HOLIDAYS, PERIODS, TIME_EVENTS, holidayOn, periodOf, rainbowTime, eventsToday, dueEvent, eventMessage, greeting };
+  const api = { holidayPalette, WEATHER_URL, WEATHER_REFRESH_MINUTES, WEATHER_NAMES, weatherKind, WATER_SLOTS, REMINDER_TEXT, waterSlot, reminderDue, snoozeUntil, HOLIDAYS, PERIODS, TIME_EVENTS, holidayOn, periodOf, rainbowTime, eventsToday, dueEvent, eventMessage, greeting };
   global.ThemeRules = api;
 
   if (typeof module !== 'undefined' && require.main === module) {

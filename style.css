@@ -821,9 +821,16 @@ body[data-period="night"] .fx-glow.g3 { background: #5E8FD6; }
 .fx-moon { position: absolute; right: 9vw; top: 90px; width: 54px; height: 54px; border-radius: 50%; background: #FFF6D8;
   box-shadow: 0 0 30px 10px rgba(255, 240, 190, .45), inset -10px -6px 0 rgba(230, 215, 170, .6); opacity: 0; transition: opacity 2s; }
 body[data-period="night"] .fx-moon { opacity: 1; }
-.fx-paws { position: absolute; inset: 0; opacity: .5; background-size: 120px 120px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%23D6E6F7' transform='rotate(-18 30 30)'%3E%3Cellipse cx='30' cy='36' rx='9' ry='7.5'/%3E%3Ccircle cx='19' cy='25' r='3.6'/%3E%3Ccircle cx='26' cy='20' r='3.6'/%3E%3Ccircle cx='34' cy='20' r='3.6'/%3E%3Ccircle cx='41' cy='25' r='3.6'/%3E%3C/g%3E%3Cg fill='%23D6E6F7' transform='rotate(16 90 90)'%3E%3Cellipse cx='90' cy='96' rx='9' ry='7.5'/%3E%3Ccircle cx='79' cy='85' r='3.6'/%3E%3Ccircle cx='86' cy='80' r='3.6'/%3E%3Ccircle cx='94' cy='80' r='3.6'/%3E%3Ccircle cx='101' cy='85' r='3.6'/%3E%3C/g%3E%3C/svg%3E"); }
-body[data-period="night"] .fx-paws { opacity: .08; }
+/* 背景浮水印：平常日葵瓜子，節日換成那個節日的圖案（make_fx2_art.py 產生的底紋） */
+.fx-paws { position: absolute; inset: 0; background: url("art/fx2/seed_tile.png") 0 0 / 260px 260px repeat; }
+body[data-holiday="newyear"] .fx-paws { background-image: url("art/fx2/mark_newyear.png"); }
+body[data-holiday="lunar"] .fx-paws { background-image: url("art/fx2/mark_lunar.png"); }
+body[data-holiday="valentine"] .fx-paws { background-image: url("art/fx2/mark_valentine.png"); }
+body[data-holiday="dragonboat"] .fx-paws { background-image: url("art/fx2/mark_dragonboat.png"); }
+body[data-holiday="midautumn"] .fx-paws { background-image: url("art/fx2/mark_midautumn.png"); }
+body[data-holiday="halloween"] .fx-paws { background-image: url("art/fx2/mark_halloween.png"); }
+body[data-holiday="christmas"] .fx-paws { background-image: url("art/fx2/mark_christmas.png"); }
+body[data-period="night"] .fx-paws { opacity: .35; }
 .fx-mote { position: absolute; width: var(--sz); height: var(--sz); border-radius: 50%; background: #fff;
   box-shadow: 0 0 6px 2px rgba(255, 255, 255, .8); animation: fx-twinkle ease-in-out infinite alternate; }
 body[data-period="afternoon"] .fx-mote { background: #FFF3D6; box-shadow: 0 0 6px 2px rgba(255, 220, 160, .8); }
@@ -831,12 +838,15 @@ body[data-period="afternoon"] .fx-mote { background: #FFF3D6; box-shadow: 0 0 6p
 .fx-drop { position: absolute; top: -40px; animation: fx-fall linear infinite; opacity: .85; }
 .fx-drop.bubble { top: auto; bottom: -40px; animation-name: fx-rise; opacity: .7; }
 .fx-sway { animation: fx-sway ease-in-out infinite alternate; }
-.fx-drop img { display: block; height: auto; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .12)); }
+.fx-drop img { display: block; height: auto; filter: saturate(.85) drop-shadow(0 2px 3px rgba(90, 70, 120, .12)); animation: fx-flip ease-in-out infinite; }
+.fx-drop.far { opacity: .45; }
+.fx-drop.far img { filter: saturate(.7) blur(1.2px); }
+@keyframes fx-flip { 0%, 100% { transform: rotateY(0) rotate(-8deg); } 50% { transform: rotateY(160deg) rotate(10deg); } }
 .fx-drop i { display: block; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .9);
   background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, .95), rgba(190, 225, 255, .35) 45%, rgba(255, 200, 230, .25) 75%, rgba(255, 255, 255, .1)); }
 @keyframes fx-fall { from { transform: translateY(0); } to { transform: translateY(calc(100vh + 80px)); } }
 @keyframes fx-rise { from { transform: translateY(0); } to { transform: translateY(calc(-100vh - 80px)); } }
-@keyframes fx-sway { from { transform: translateX(-14px) rotate(-12deg); } to { transform: translateX(14px) rotate(12deg); } }
+@keyframes fx-sway { from { transform: translateX(-16px); } to { transform: translateX(16px); } }
 .fx-grain { position: absolute; inset: -50%; opacity: .07; mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
 body[data-period="night"] .fx-grain { mix-blend-mode: screen; opacity: .05; }
@@ -866,7 +876,8 @@ body[data-period="night"] .topbar { background: rgba(255, 255, 255, .82); }
 @keyframes ev-rise { 0% { transform: translateY(0); } 70%, 100% { transform: translateY(-55vh); } }
 @keyframes ev-set { 0% { transform: translateY(0); } 100% { transform: translateY(60vh); } }
 @keyframes ev-fade { 0% { opacity: 0; } 20%, 75% { opacity: 1; } 100% { opacity: 0; } }
-.ev-float { position: absolute; animation: ev-up 5.5s ease-out both; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .15)); }
+.ev-float { position: absolute; animation: ev-up 5.5s cubic-bezier(.22, .8, .3, 1) both; filter: drop-shadow(0 6px 8px rgba(90, 70, 120, .16)); }
+.ev-float img { width: var(--sz); display: block; }
 .ev-float.up { bottom: -60px; }
 .ev-float.drop { top: -60px; animation-name: ev-drop; }
 @keyframes ev-up { 0% { transform: translateY(0) scale(.6); opacity: 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(-75vh) scale(1.1) rotate(10deg); opacity: 0; } }
@@ -908,17 +919,19 @@ body[data-weather="cloudy"] .fx-sky { filter: saturate(.75) brightness(.97); }
 body[data-weather="fog"] .fx-sky { filter: saturate(.5) brightness(1.02); }
 body[data-weather="rain"] .fx-sky, body[data-weather="storm"] .fx-sky { filter: saturate(.55) brightness(.88); }
 body[data-weather="rain"] .fx-drop:not(.bubble), body[data-weather="storm"] .fx-drop:not(.bubble) { display: none; }
-.fx-raindrop { position: absolute; top: -30px; width: 1.6px; border-radius: 2px; background: linear-gradient(transparent, rgba(120, 160, 210, .75));
+.fx-raindrop { position: absolute; top: -30px; width: 1px; border-radius: 1px; background: linear-gradient(transparent, rgba(130, 165, 210, .5));
   transform: rotate(12deg); animation: fx-rain linear infinite; }
 body[data-period="night"] .fx-raindrop { background: linear-gradient(transparent, rgba(200, 215, 255, .7)); }
 @keyframes fx-rain { to { transform: translate(-22vh, calc(100vh + 60px)) rotate(12deg); } }
 .fx-flash { position: absolute; inset: 0; background: #fff; opacity: 0; animation: fx-flash 9s infinite; }
-@keyframes fx-flash { 0%, 60%, 64%, 100% { opacity: 0; } 61% { opacity: .55; } 62% { opacity: .1; } 63% { opacity: .4; } }
+.fx-flash { background: radial-gradient(ellipse at 70% 0%, #F4F0FF, rgba(244, 240, 255, 0) 70%); }
+@keyframes fx-flash { 0%, 60%, 66%, 100% { opacity: 0; } 61.5% { opacity: .5; } 63% { opacity: .12; } 64.5% { opacity: .3; } }
 .fx-snow { position: absolute; top: -12px; width: var(--sz); height: var(--sz); border-radius: 50%; background: #fff;
   box-shadow: 0 0 4px rgba(255, 255, 255, .9); animation-name: fx-fall, fx-sway; animation-timing-function: linear, ease-in-out;
   animation-iteration-count: infinite; animation-direction: normal, alternate; }
-.fx-star { position: absolute; width: var(--sz); height: var(--sz); border-radius: 50%; background: #FFFBE6; box-shadow: 0 0 6px 1px rgba(255, 250, 220, .8);
-  animation: fx-twinkle ease-in-out infinite alternate; }
+.fx-star { position: absolute; width: var(--sz); animation: fx-glint ease-in-out infinite; }
+.fx-star img { width: 100%; display: block; }
+@keyframes fx-glint { 0%, 100% { opacity: .2; transform: scale(.7) rotate(0); } 50% { opacity: .9; transform: scale(1) rotate(20deg); } }
 .fx-sunrays { position: absolute; right: -30vw; top: -30vw; width: 90vw; height: 90vw; border-radius: 50%; opacity: .35;
   background: repeating-conic-gradient(from 0deg, rgba(255, 245, 200, .9) 0 6deg, transparent 6deg 18deg);
   -webkit-mask: radial-gradient(circle, #000 20%, transparent 70%); mask: radial-gradient(circle, #000 20%, transparent 70%); animation: fx-spin 80s linear infinite; }
@@ -928,7 +941,7 @@ body[data-period="afternoon"] .fx-sunrays { opacity: .25; }
   background: radial-gradient(ellipse 50px 32px at 60px 38px, rgba(255, 255, 255, .85) 60%, transparent 62%),
               radial-gradient(ellipse 46px 40px at 105px 30px, rgba(255, 255, 255, .85) 60%, transparent 62%),
               radial-gradient(ellipse 50px 30px at 145px 40px, rgba(255, 255, 255, .85) 60%, transparent 62%);
-  filter: blur(2px); }
+  filter: blur(5px); opacity: .8; }
 body[data-weather="rain"] .fx-cloud, body[data-weather="storm"] .fx-cloud { filter: blur(2px) brightness(.85) saturate(.4); }
 body[data-period="night"] .fx-cloud { opacity: .35; }
 @keyframes fx-cloud { to { transform: translateX(140vw) scale(var(--sc)); } }
@@ -937,69 +950,116 @@ body[data-period="night"] .fx-cloud { opacity: .35; }
 .fx-fog.f2 { top: 60%; animation-duration: 42s; animation-delay: -12s; }
 
 /* ── 動態島：左邊時段、斜切右邊天氣 ── */
-.island { position: absolute; left: 50%; bottom: -17px; transform: translateX(-50%); z-index: 3; display: flex; width: 214px; height: 34px;
-  border-radius: 17px; overflow: hidden; background: #1F1D2B; box-shadow: 0 4px 14px rgba(30, 20, 60, .28), inset 0 0 0 1.5px rgba(255, 255, 255, .5);
-  font-size: 12px; color: #fff; pointer-events: none; }
-.island > div { position: relative; flex: 1; display: flex; align-items: center; gap: 4px; padding: 0 10px; overflow: hidden; }
-.island-time { clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); margin-right: -8px; z-index: 1; }
-.island-weather { clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%); margin-left: -8px; justify-content: flex-end; padding-left: 18px !important; }
-.island-scene { position: absolute; inset: 0; z-index: -1; transition: background 1.5s; }
-.island b { font-size: 13px; letter-spacing: .3px; }
-.island small { opacity: .85; font-size: 11px; }
-.island-icon { font-size: 16px; line-height: 1; display: inline-block; animation: island-bob 3s ease-in-out infinite; }
-@keyframes island-bob { 50% { transform: translateY(-2px) rotate(-6deg); } }
-.island[data-period="morning"] .island-time .island-scene { background: linear-gradient(90deg, #7FC4F0, #FFC9A0); }
-.island[data-period="noon"] .island-time .island-scene { background: linear-gradient(90deg, #2E9BE0, #E9A92A); }
-.island[data-period="afternoon"] .island-time .island-scene { background: linear-gradient(90deg, #F59A6B, #C67DB8); }
-.island[data-period="night"] .island-time .island-scene { background: linear-gradient(90deg, #232657, #4B3F86); }
-.island[data-weather="clear"] .island-weather .island-scene { background: linear-gradient(90deg, #FFB648, #FFDE7A); }
-.island[data-weather="clear"][data-period="night"] .island-weather .island-scene { background: linear-gradient(90deg, #3A3D7A, #2A2C5C); }
-.island[data-weather="cloudy"] .island-weather .island-scene { background: linear-gradient(90deg, #9AAABB, #C9D3DE); }
-.island[data-weather="fog"] .island-weather .island-scene { background: linear-gradient(90deg, #B7BEC7, #E0E4E8); }
-.island[data-weather="rain"] .island-weather .island-scene { background: linear-gradient(90deg, #5A7393, #7F98B5); }
-.island[data-weather="storm"] .island-weather .island-scene { background: linear-gradient(90deg, #3C3F5C, #6A5E86); animation: island-flash 5s infinite; }
-.island[data-weather="snow"] .island-weather .island-scene { background: linear-gradient(90deg, #A9C9E8, #E8F3FF); }
-.island[data-weather="cloudy"], .island[data-weather="fog"], .island[data-weather="snow"] { }
-.island[data-weather="fog"] .island-weather, .island[data-weather="snow"] .island-weather, .island[data-weather="cloudy"] .island-weather,
-.island[data-weather="clear"]:not([data-period="night"]) .island-weather { color: #3A3348; }
-@keyframes island-flash { 0%, 70%, 74%, 100% { filter: none; } 71%, 73% { filter: brightness(2.2); } }
-.topbar { margin-bottom: 18px; }
+/* 動態島：淺色霧面膠囊。左右兩邊各用時段色、天氣色淡淡暈開，中間一顆小圓點分隔 */
+.island { position: absolute; left: 50%; bottom: -17px; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; height: 34px;
+  padding: 0 12px; gap: 8px; border-radius: 17px; color: #4A4458; white-space: nowrap;
+  background: linear-gradient(100deg, var(--isl-a, #FFE9DC) 0%, rgba(255, 255, 255, .86) 38%, rgba(255, 255, 255, .86) 62%, var(--isl-b, #E3EEF9) 100%);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
+  border: 1px solid rgba(255, 255, 255, .95); box-shadow: 0 6px 18px rgba(140, 130, 190, .18), inset 0 1px 0 rgba(255, 255, 255, .9);
+  transition: background 1.5s; }
+.island > div { display: flex; align-items: center; gap: 4px; }
+.island-icon { width: 20px; height: 20px; animation: island-breathe 4s ease-in-out infinite; }
+.island-weather .island-icon { animation-delay: -2s; }
+@keyframes island-breathe { 50% { transform: scale(1.08) translateY(-1px); } }
+.island b { font-size: 13px; letter-spacing: .3px; font-weight: 700; }
+.island small { color: #8A829A; font-size: 11px; }
+.island-dot { width: 3px; height: 3px; border-radius: 50%; background: #C9BFE0; }
+.island[data-period="morning"] { --isl-a: #FFE3D6; }
+.island[data-period="noon"] { --isl-a: #FFF0C4; }
+.island[data-period="afternoon"] { --isl-a: #FFE1C2; }
+.island[data-period="night"] { --isl-a: #E2DCFF; }
+.island[data-weather="clear"] { --isl-b: #FFF3CC; }
+.island[data-weather="clear"][data-period="night"] { --isl-b: #E8E2FF; }
+.island[data-weather="cloudy"] { --isl-b: #E2EBF6; }
+.island[data-weather="fog"] { --isl-b: #ECEFF4; }
+.island[data-weather="rain"] { --isl-b: #D8E7F7; }
+.island[data-weather="storm"] { --isl-b: #E0DAF2; }
+.island[data-weather="snow"] { --isl-b: #EAF3FF; }
 @media (prefers-reduced-motion: reduce) { .island-icon { animation: none; } }
 
 /* ── 喝水、吃藥提醒小視窗 ── */
 .rm-overlay { position: fixed; inset: 0; z-index: 85; display: flex; align-items: center; justify-content: center; padding: 20px;
   background: rgba(40, 30, 60, .35); animation: rm-in .3s ease-out; }
-.rm-card { width: 100%; max-width: 330px; background: #fff; border-radius: 26px; padding: 18px 18px 16px; text-align: center;
-  box-shadow: 0 18px 50px rgba(40, 20, 80, .3); animation: rm-pop .5s cubic-bezier(.2, 1.6, .4, 1); }
-.rm-water .rm-card { background: linear-gradient(180deg, #E6F6FF, #fff 60%); }
-.rm-medicine .rm-card { background: linear-gradient(180deg, #FFEAF1, #fff 60%); }
-.rm-card h2 { margin: 6px 0 4px; font-size: 21px; color: var(--blue-text); }
-.rm-medicine h2 { color: #E5668E; }
-.rm-card p { margin: 0 0 14px; color: var(--text-light); font-size: 14px; }
+/* 霧面玻璃卡：半透明白＋模糊＋兩團淡淡的光暈 */
+.rm-card { position: relative; width: 100%; max-width: 330px; border-radius: 28px; padding: 16px 18px 16px; text-align: center; overflow: hidden;
+  background: rgba(255, 255, 255, .8); -webkit-backdrop-filter: blur(20px) saturate(1.3); backdrop-filter: blur(20px) saturate(1.3);
+  border: 1px solid rgba(255, 255, 255, .95); box-shadow: 0 20px 50px rgba(70, 60, 120, .22), inset 0 1px 0 #fff;
+  animation: rm-pop .6s cubic-bezier(.34, 1.56, .64, 1); }
+.rm-card::before { content: ""; position: absolute; inset: -30% -20% auto; height: 75%; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle at 25% 60%, var(--rm-a) 0, transparent 55%), radial-gradient(circle at 80% 40%, var(--rm-b) 0, transparent 50%); }
+.rm-card > * { position: relative; }
+.rm-water { --rm-a: rgba(191, 227, 255, .9); --rm-b: rgba(200, 241, 226, .85); --rm-ring: #BFE3FF; --rm-done: #A8EBD2; }
+.rm-medicine { --rm-a: rgba(255, 211, 226, .9); --rm-b: rgba(226, 218, 255, .85); --rm-ring: #FFD3E2; --rm-done: #FFC2D6; }
+.rm-card h2 { margin: 4px 0 4px; font-size: 20px; color: #4F8FBF; letter-spacing: .5px; }
+.rm-medicine h2 { color: #D9719A; }
+.rm-card p { margin: 0 0 14px; color: var(--text-light); font-size: 13.5px; }
 .rm-btns { display: flex; gap: 10px; }
 .rm-btns .btn { flex: 1; }
-.rm-stage { position: relative; height: 140px; }
-.rm-baozi { position: absolute; left: 22px; bottom: 6px; width: 104px; height: 104px; border-radius: 50%; border: 4px solid #fff;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, .15); animation: rm-bob 1.6s ease-in-out infinite; }
-.rm-cup { position: absolute; right: 30px; bottom: 6px; width: 92px; height: 92px; }
-.rm-cup img { position: relative; width: 100%; z-index: 1; }
-.rm-wave { position: absolute; left: 20%; right: 20%; bottom: 14%; height: 10px; border-radius: 50%; background: rgba(120, 200, 255, .6); animation: rm-wave 1.2s ease-in-out infinite; }
-.rm-fall { position: absolute; right: 66px; top: -10px; width: 22px; opacity: 0; animation: rm-fall 1.8s ease-in infinite; }
-.rm-fall:nth-of-type(2) { animation-delay: .6s; right: 52px; }
-.rm-fall:nth-of-type(3) { animation-delay: 1.2s; right: 80px; }
-.rm-pill { position: absolute; right: 34px; bottom: 16px; width: 84px; animation: rm-hop 1.4s ease-in-out infinite; }
-.rm-pill img { width: 100%; }
-.rm-spark { position: absolute; width: 30px; opacity: 0; animation: rm-spark 1.8s ease-in-out infinite; }
-.rm-spark:nth-of-type(1) { right: 20px; top: 8px; }
-.rm-spark:nth-of-type(2) { right: 110px; top: 20px; animation-delay: .6s; }
-.rm-spark:nth-of-type(3) { right: 70px; top: -4px; animation-delay: 1.2s; }
-@keyframes rm-in { from { opacity: 0; } }
-@keyframes rm-pop { from { transform: scale(.6); opacity: 0; } }
-@keyframes rm-bob { 50% { transform: translateY(-6px) rotate(-3deg); } }
-@keyframes rm-wave { 50% { transform: scaleX(.85) translateY(-3px); } }
-@keyframes rm-fall { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(86px) scale(.7); opacity: 0; } }
-@keyframes rm-hop { 0%, 100% { transform: translateY(0) rotate(-10deg); } 40% { transform: translateY(-26px) rotate(14deg); } 60% { transform: translateY(-18px) rotate(8deg); } }
-@keyframes rm-spark { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1.1) rotate(20deg); } }
+.rm-stage { position: relative; height: 148px; }
+.rm-ring { position: absolute; left: 26px; bottom: 14px; width: 106px; height: 106px; border-radius: 50%; padding: 3px; background: #FFF8EE;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--rm-ring) 55%, transparent), 0 12px 26px rgba(110, 120, 180, .22);
+  animation: rm-breathe 4s ease-in-out infinite; transition: box-shadow .4s; }
+.rm-baozi { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+@keyframes rm-breathe { 50% { transform: scale(1.03) translateY(-2px); } }
+/* 玻璃杯 */
+.rm-glass { position: absolute; right: 30px; bottom: 6px; width: 96px; height: 120px; }
+.rm-glass svg { width: 100%; height: 100%; overflow: visible; }
+.rm-level { transition: transform .7s cubic-bezier(.34, 1.3, .64, 1); }
+.rm-glass .rm-level { transform: translateY(0); }
+.rm-wave1 { animation: rm-wave 4.2s linear infinite; }
+.rm-wave2 { animation: rm-wave 3s linear infinite reverse; }
+@keyframes rm-wave { to { transform: translateX(50px); } }
+.rm-bub { animation: rm-bub 4s ease-in infinite; opacity: 0; }
+@keyframes rm-bub { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: .9; } 100% { transform: translateY(-52px); opacity: 0; } }
+.rm-drop { position: absolute; left: 50%; top: -34px; width: 22px; margin-left: -11px; opacity: 0; animation: rm-drop 3.2s cubic-bezier(.55, 0, 1, .45) infinite; }
+@keyframes rm-drop { 0% { transform: translateY(0) scale(.7); opacity: 0; } 12% { opacity: 1; transform: translateY(6px) scale(1); } 38% { transform: translateY(70px) scaleY(1.15); opacity: 1; } 42%, 100% { transform: translateY(74px) scale(.4); opacity: 0; } }
+.rm-ripple { position: absolute; left: 50%; top: 44%; width: 46px; height: 9px; margin: -4.5px 0 0 -23px; border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, .95); opacity: 0; animation: rm-ripple 3.2s ease-out infinite; }
+.rm-ripple.r2 { animation-delay: .25s; }
+@keyframes rm-ripple { 0%, 40% { transform: scale(.2); opacity: 0; } 44% { opacity: .95; } 80%, 100% { transform: scale(1.35); opacity: 0; } }
+/* 膠囊 */
+.rm-capsule { position: absolute; right: 30px; bottom: 8px; width: 104px; height: 120px; }
+.rm-capsule img { position: absolute; left: 0; top: 4px; width: 104px; animation: rm-float 4.5s ease-in-out infinite; }
+.rm-cshadow { position: absolute; left: 22px; right: 22px; bottom: 4px; height: 8px; border-radius: 50%; background: rgba(200, 120, 160, .2);
+  animation: rm-cshadow 4.5s ease-in-out infinite; }
+@keyframes rm-float { 50% { transform: translateY(-12px) rotate(6deg); } }
+@keyframes rm-cshadow { 50% { transform: scaleX(.75); opacity: .6; } }
+.rm-tw { position: absolute; width: 20px; opacity: 0; animation: rm-glint 3s ease-in-out infinite; }
+.rm-tw.t0 { right: 22px; top: 12px; }
+.rm-tw.t1 { right: 118px; top: 30px; animation-delay: 1s; width: 14px; }
+.rm-tw.t2 { right: 70px; top: -2px; animation-delay: 2s; width: 16px; }
+@keyframes rm-glint { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0); } 50% { opacity: 1; transform: scale(1) rotate(25deg); } }
+/* 完成動畫 */
+.rm-burst { position: absolute; right: 78px; top: 40px; width: 0; height: 0; }
+.rm-burst img { position: absolute; width: 18px; margin: -9px; opacity: 0; }
+.rm-finish .rm-glass .rm-level { transform: translateY(-34px); }
+.rm-finish .rm-drop, .rm-finish .rm-ripple { animation: none; opacity: 0; }
+.rm-finish .rm-capsule img { animation: rm-spin .7s cubic-bezier(.34, 1.56, .64, 1) forwards; }
+@keyframes rm-spin { to { transform: translateY(-14px) rotate(360deg) scale(1.08); } }
+.rm-finish .rm-burst img { animation: rm-burst .9s .35s cubic-bezier(.2, .8, .3, 1) forwards; }
+@keyframes rm-burst { 0% { opacity: 0; transform: rotate(var(--a)) translateX(0) scale(.3); } 30% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) scale(1) rotate(60deg); } }
+.rm-finish .rm-ring { animation: rm-bounce .5s .55s cubic-bezier(.34, 1.56, .64, 1) both;
+  box-shadow: 0 0 0 7px var(--rm-done), 0 0 24px 6px var(--rm-done), 0 12px 26px rgba(110, 120, 180, .22); }
+@keyframes rm-bounce { 40% { transform: scale(1.08); } }
+.rm-finish .rm-card { animation: rm-out .35s 1.15s ease-in forwards; }
+@keyframes rm-out { to { opacity: 0; transform: translateY(-18px) scale(.97); } }
+.rm-finish { animation: rm-fade .35s 1.15s ease-in forwards; }
+@keyframes rm-fade { to { background: transparent; } }
+/* 背景：柔焦光點、星芒 */
+.ev-bokeh { position: absolute; bottom: -70px; width: var(--sz); animation: ev-bokeh ease-out both; }
+.ev-bokeh img { width: 100%; display: block; }
+@keyframes ev-bokeh { 0% { transform: translateY(0); opacity: 0; } 25% { opacity: .9; } 100% { transform: translateY(-62vh); opacity: 0; } }
+.ev-twinkle { position: absolute; width: var(--sz); opacity: 0; animation: rm-glint 2.4s ease-in-out 2 both; }
+.ev-twinkle img { width: 100%; display: block; }
+@media (prefers-reduced-motion: reduce) { .rm-card *, .island-icon { animation: none !important; } }
 .ev-drop { position: absolute; top: -50px; animation: ev-confetti ease-in both; }
 .ev-drop img { width: var(--sz); }
 .topbar { padding-bottom: 26px; }
+
+/* 節日配色：天空、光暈（晚上維持夜空）；顏色由 effects.js 依 ThemeRules.holidayPalette 設定 */
+body[data-holiday]:not([data-holiday=""]):not([data-period="night"]) .fx-sky { background: linear-gradient(180deg, var(--hol-sky1) 0%, var(--hol-sky2) 100%); }
+body[data-holiday]:not([data-holiday=""]):not([data-period="night"]) .fx-glow.g1 { background: var(--hol-g1); }
+body[data-holiday]:not([data-holiday=""]):not([data-period="night"]) .fx-glow.g2 { background: var(--hol-g2); }
+body[data-holiday]:not([data-holiday=""]):not([data-period="night"]) .fx-glow.g3 { background: var(--hol-g3); }
+body[data-holiday]:not([data-holiday=""]) .island { --isl-a: var(--pink); }

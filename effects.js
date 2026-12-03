@@ -46,18 +46,20 @@
   function buildFall(holiday) {
     fall.innerHTML = '';
     if (reduceMotion) return;
+    // 平常日：瓜子是背景浮水印（.fx-paws），這裡只放幾顆慢慢上飄的泡泡。
+    // 節日：遠景（小、模糊、慢、淡）＋近景（大、清楚、會翻面），數量少、不吵。
     const items = holiday
-      ? Array.from({ length: 12 }, () => ({ img: `art/holiday/${holiday}_fall.png`, size: rand(18, 30) }))
-      : [...Array.from({ length: 7 }, () => ({ img: 'art/seed.png', size: rand(12, 18) })),
-        ...Array.from({ length: 6 }, () => ({ bubble: true, size: rand(10, 26) }))];
+      ? [...Array.from({ length: 6 }, () => ({ img: `art/holiday/${holiday}_fall.png`, size: rand(12, 16), far: true })),
+        ...Array.from({ length: 4 }, () => ({ img: `art/holiday/${holiday}_fall.png`, size: rand(22, 28) }))]
+      : Array.from({ length: 5 }, () => ({ bubble: true, size: rand(10, 24) }));
     for (const it of items) {
-      const wrap = el(`fx-drop${it.bubble ? ' bubble' : ''}`, fall);
-      const dur = it.bubble ? rand(14, 24) : rand(13, 22);
+      const wrap = el(`fx-drop${it.bubble ? ' bubble' : ''}${it.far ? ' far' : ''}`, fall);
+      const dur = it.bubble ? rand(18, 28) : it.far ? rand(26, 34) : rand(15, 21);
       wrap.style.cssText = `left:${rand(0, 96)}%;animation-duration:${dur}s;animation-delay:${-rand(0, dur)}s`;
       const inner = el('fx-sway', wrap);
-      inner.style.animationDuration = `${rand(3, 6)}s`;
+      inner.style.animationDuration = `${rand(3.5, 6)}s`;
       if (it.bubble) inner.innerHTML = `<i style="width:${it.size}px;height:${it.size}px"></i>`;
-      else inner.innerHTML = `<img src="${it.img}" alt="" style="width:${it.size}px;transform:rotate(${rand(-40, 40)}deg)">`;
+      else inner.innerHTML = `<img src="${it.img}" alt="" style="width:${it.size}px;animation-duration:${rand(4, 7)}s;animation-delay:${-rand(0, 6)}s">`;
     }
   }
 
@@ -82,22 +84,22 @@
     weatherLayer.innerHTML = '';
     if (reduceMotion) return;
     if (weather === 'rain' || weather === 'storm') {
-      for (let i = 0; i < (weather === 'storm' ? 70 : 45); i++) {
+      for (let i = 0; i < (weather === 'storm' ? 30 : 20); i++) {
         const d = el('fx-raindrop', weatherLayer);
-        const dur = rand(0.6, 1.1);
+        const dur = rand(0.9, 1.5);
         d.style.cssText = `left:${rand(-10, 105)}%;animation-duration:${dur}s;animation-delay:${-rand(0, dur)}s;height:${rand(12, 22)}px`;
       }
       if (weather === 'storm') el('fx-flash', weatherLayer);
     } else if (weather === 'snow') {
-      for (let i = 0; i < 40; i++) {
+      for (let i = 0; i < 26; i++) {
         const d = el('fx-snow', weatherLayer);
         const dur = rand(8, 16);
         d.style.cssText = `left:${rand(0, 100)}%;animation-duration:${dur}s,${rand(2, 4)}s;animation-delay:${-rand(0, dur)}s,0s;--sz:${rand(4, 9)}px`;
       }
     } else if (weather === 'clear' && period === 'night') {
-      for (let i = 0; i < 40; i++) {
-        const d = el('fx-star', weatherLayer);
-        d.style.cssText = `left:${rand(0, 100)}%;top:${rand(0, 60)}%;animation-duration:${rand(1.5, 4)}s;animation-delay:${-rand(0, 4)}s;--sz:${rand(1.5, 3.5)}px`;
+      for (let i = 0; i < 12; i++) {
+        const d = el('fx-star', weatherLayer, '<img src="art/fx2/star.png" alt="">');
+        d.style.cssText = `left:${rand(2, 96)}%;top:${rand(2, 55)}%;animation-duration:${rand(3, 6)}s;animation-delay:${-rand(0, 6)}s;--sz:${rand(7, 14)}px`;
       }
     } else if (weather === 'clear') {
       el('fx-sunrays', weatherLayer);
@@ -113,21 +115,22 @@
   }
 
   // ── 動態島：左邊時段（早上／中午／下午／晚上）、斜切右邊天氣 ──
-  const PERIOD_ICONS = { morning: '🌅', noon: '☀️', afternoon: '🌇', night: '🌙' };
-  const WEATHER_ICONS = { clear: '☀️', cloudy: '☁️', fog: '🌫️', rain: '🌧️', storm: '⛈️', snow: '❄️' };
+  // 圖示是 make_fx2_art.py 畫的（兩個平台共用），不用系統 emoji
   const island = el('island', document.querySelector('.topbar') || document.body);
-  island.innerHTML = '<div class="island-time"><i class="island-scene"></i><span class="island-icon"></span><b class="island-clock"></b><small class="island-period"></small></div>'
-    + '<div class="island-weather"><i class="island-scene"></i><span class="island-icon"></span><b class="island-temp"></b><small class="island-wname"></small></div>';
+  island.innerHTML = '<div class="island-time"><img class="island-icon" alt=""><b class="island-clock"></b><small class="island-period"></small></div>'
+    + '<i class="island-dot"></i>'
+    + '<div class="island-weather"><img class="island-icon" alt=""><b class="island-temp"></b><small class="island-wname"></small></div>';
   function updateIsland() {
     const n = now();
     const period = TR.periodOf(n), weather = weatherNow();
     island.dataset.period = period;
     island.dataset.weather = weather;
-    island.querySelector('.island-time .island-icon').textContent = PERIOD_ICONS[period];
+    const setIcon = (img, src) => { if (!img.src.endsWith(src)) img.src = src; };
+    setIcon(island.querySelector('.island-time .island-icon'), `art/fx2/p_${period}.png`);
     island.querySelector('.island-clock').textContent = `${pad(n.getHours())}:${pad(n.getMinutes())}`;
     island.querySelector('.island-period').textContent = TR.PERIODS[period];
     const w = weatherData && !fake.weather && typeof weatherData.temp === 'number';
-    island.querySelector('.island-weather .island-icon').textContent = weather === 'clear' && period === 'night' ? '✨' : WEATHER_ICONS[weather];
+    setIcon(island.querySelector('.island-weather .island-icon'), `art/fx2/w_${weather === 'clear' && period === 'night' ? 'clear_night' : weather}.png`);
     island.querySelector('.island-temp').textContent = w ? `${Math.round(weatherData.temp)}°` : '';
     island.querySelector('.island-wname').textContent = TR.WEATHER_NAMES[weather];
   }
@@ -149,13 +152,15 @@
     document.body.dataset.holiday = holiday || '';
     buildWeather(weather, period);
     const root = document.documentElement.style;
-    if (holiday) {
-      const [, , main, light] = TR.HOLIDAYS[holiday];
-      root.setProperty('--pink-dark', main);
-      root.setProperty('--pink', light);
-      root.setProperty('--selected', light);
-    } else {
-      ['--pink-dark', '--pink', '--selected'].forEach(v => root.removeProperty(v));
+    // 節日：整個介面換成那個節日的配色（主色取代粉色、輔色取代藍色，天空和光暈也換）
+    const HOLIDAY_VARS = {
+      '--pink-dark': 'main', '--pink': 'main_light', '--selected': 'main_light',
+      '--blue-dark': 'second', '--blue': 'second_light', '--panel-border': 'second_light', '--blue-text': 'title',
+      '--hol-sky1': 'sky_top', '--hol-sky2': 'sky_bottom', '--hol-g1': 'glow1', '--hol-g2': 'glow2', '--hol-g3': 'glow3',
+    };
+    const palette = holiday && TR.holidayPalette(holiday);
+    for (const [v, k] of Object.entries(HOLIDAY_VARS)) {
+      if (palette) root.setProperty(v, palette[k]); else root.removeProperty(v);
     }
     const logo = document.querySelector('.topbar .logo');
     if (logo) logo.src = holiday ? `art/holiday/${holiday}_avatar.png` : 'art/avatar.png';
@@ -185,24 +190,17 @@
   const SCENES = {
     sunrise(box) { el('ev-warm', box); el('ev-sun rise', box); },
     sunset(box) { el('ev-warm dusk', box); el('ev-sun set', box); },
-    breakfast(box) { floaters(box, ['🥪', '🥛', '🌻', '🍳', '🥐'], 'up'); },
-    lunch(box) { floaters(box, ['🍱', '🍙', '🥢', '🍜', '🍙'], 'drop'); },
-    tea(box) { floaters(box, ['🧋', '🍰', '☕', '🧁', '🍪'], 'up'); },
+    breakfast(box) { floaters(box, ['sandwich', 'glass_of_milk', 'croissant', 'sunflower'], 'up'); },
+    lunch(box) { floaters(box, ['bento_box', 'rice_ball', 'steaming_bowl', 'rice_ball'], 'drop'); },
+    tea(box) { floaters(box, ['bubble_tea', 'shortcake', 'hot_beverage', 'bubble_tea'], 'up'); },
     work(box) { baozi(box, '開工囉！💪'); },
     offwork(box) {
       const n = doneToday();
       baozi(box, n ? `今天完成 ${n} 件！` : '下班囉～'); confetti(box);
     },
     rainbow(box) { el('ev-rainbow', box); },
-    water(box) {
-      for (let i = 0; i < 18; i++) {
-        const d = el('ev-drop', box, '<img src="art/fx/droplet.png" alt="">');
-        d.style.cssText = `left:${rand(2, 94)}%;animation-delay:${rand(0, 2.2)}s;animation-duration:${rand(1.6, 2.6)}s;--sz:${rand(22, 40)}px`;
-      }
-    },
-    medicine(box) {
-      floaters(box, ['💊', '✨', '💊', '💖', '✨'], 'up');
-    },
+    water(box) { glowDots(box, ['bokeh_blue', 'bokeh_mint', 'bokeh_blue'], 'star_mint'); },
+    medicine(box) { glowDots(box, ['bokeh_pink', 'bokeh_pink', 'bokeh_blue'], 'star_pink'); },
     meteor(box) {
       el('ev-night', box);
       for (let i = 0; i < 5; i++) {
@@ -218,11 +216,22 @@
       }
     },
   };
-  function floaters(box, emojis, mode) {
-    emojis.forEach((e, i) => {
-      const f = el(`ev-float ${mode}`, box, e);
-      f.style.cssText = `left:${10 + i * 18 + rand(-4, 4)}%;animation-delay:${i * 0.25}s;font-size:${rand(34, 48)}px`;
+  function floaters(box, names, mode) {
+    names.forEach((name, i) => {
+      const f = el(`ev-float ${mode}`, box, `<img src="art/fx/${name}.png" alt="">`);
+      f.style.cssText = `left:${12 + i * 21 + rand(-4, 4)}%;animation-delay:${i * 0.35}s;--sz:${rand(40, 52)}px`;
     });
+  }
+  // 喝水／吃藥：柔焦光點從下面慢慢浮上來，幾顆星芒輕輕閃
+  function glowDots(box, dots, star) {
+    for (let i = 0; i < 9; i++) {
+      const d = el('ev-bokeh', box, `<img src="art/fx2/${dots[i % dots.length]}.png" alt="">`);
+      d.style.cssText = `left:${rand(4, 92)}%;animation-delay:${rand(0, 1.6)}s;animation-duration:${rand(5, 6.5)}s;--sz:${rand(26, 60)}px`;
+    }
+    for (let i = 0; i < 4; i++) {
+      const d = el('ev-twinkle', box, `<img src="art/fx2/${star}.png" alt="">`);
+      d.style.cssText = `left:${rand(8, 90)}%;top:${rand(10, 70)}%;animation-delay:${0.6 + i * 0.9}s;--sz:${rand(16, 26)}px`;
+    }
   }
   function baozi(box, text) {
     const b = el('ev-baozi', box, `<div class="ev-bubble">${text}</div><img src="${document.querySelector('.topbar .logo')?.src || 'art/avatar.png'}" alt="">`);
@@ -276,13 +285,11 @@
     closePopup();
     const [title, text, doneLabel] = TR.REMINDER_TEXT[kind];
     const avatar = document.querySelector('.topbar .logo')?.src || 'art/avatar.png';
-    const art = kind === 'water'
-      ? '<div class="rm-cup"><img src="art/fx/cup_with_straw.png" alt=""><i class="rm-wave"></i></div>' + '<img class="rm-fall" src="art/fx/droplet.png" alt="">'.repeat(3)
-      : '<div class="rm-pill"><img src="art/fx/pill.png" alt=""></div>' + '<img class="rm-spark" src="art/fx/sparkles.png" alt="">'.repeat(3);
+    const art = kind === 'water' ? glassSvg() : capsuleArt();
     const box = document.createElement('div');
     box.className = `rm-overlay rm-${kind}`;
     box.innerHTML = `<div class="rm-card" role="dialog" aria-label="${title}">
-        <div class="rm-stage"><img class="rm-baozi" src="${avatar}" alt="">${art}</div>
+        <div class="rm-stage"><div class="rm-ring"><img class="rm-baozi" src="${avatar}" alt=""></div>${art}${burst(kind)}</div>
         <h2>${title}</h2><p>${text}</p>
         <div class="rm-btns"><button class="btn ghost" data-rm="snooze">等一下</button><button class="btn primary" data-rm="done">${doneLabel} ✓</button></div>
       </div>`;
@@ -311,10 +318,59 @@
           save();
         }
       }
-      closePopup();
-      if (typeof toast === 'function') toast(kind === 'water' ? '好棒～咕嚕咕嚕 💧' : '乖～吃完藥了 💊', 2200);
+      // 完成動畫：水位補滿（藥丸轉一圈）→ 星光散開 → 頭像外圈亮一下 → 整張卡往上淡出
+      box.classList.add('rm-finish');
+      box.querySelectorAll('button').forEach(b => { b.disabled = true; });
+      setTimeout(() => {
+        if (popup && popup.el === box) closePopup();
+        if (typeof toast === 'function') toast(kind === 'water' ? '好棒～咕嚕咕嚕 💧' : '乖～吃完藥了 💊', 2200);
+      }, reduceMotion ? 0 : 1500);
     });
     playEvent(kind);
+  }
+  // 霧面玻璃杯：杯身半透明＋左側高光，杯裡兩層錯開的波浪水面、往上飄的小氣泡；上面的水滴落進水面會泛起漣漪
+  function glassSvg() {
+    const wave = (y, amp) => {
+      let d = `M-100 ${y}`;
+      for (let x = -100; x < 200; x += 25) d += ` q12.5 ${x % 50 === 0 ? -amp : amp} 25 0`;
+      return d + ' L200 140 L-100 140 Z';
+    };
+    const bubbles = Array.from({ length: 5 }, (_, i) =>
+      `<circle class="rm-bub" cx="${34 + i * 8 + rand(-3, 3)}" cy="112" r="${rand(1.2, 2.4).toFixed(1)}" style="animation-delay:${(i * 0.9 + rand(0, 0.5)).toFixed(2)}s;animation-duration:${rand(3, 4.5).toFixed(2)}s"/>`).join('');
+    return `<div class="rm-glass">
+      <svg viewBox="0 0 100 124" aria-hidden="true">
+        <defs>
+          <clipPath id="rmCupClip"><path d="M20 16 L80 16 L73 108 Q72 116 64 116 L36 116 Q28 116 27 108 Z"/></clipPath>
+          <linearGradient id="rmWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9EEFF"/><stop offset="1" stop-color="#78C6F0"/></linearGradient>
+          <linearGradient id="rmGlass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".45" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient>
+        </defs>
+        <ellipse cx="50" cy="119" rx="30" ry="3.6" fill="#6E8FC8" opacity=".18"/>
+        <path d="M20 16 L80 16 L73 108 Q72 116 64 116 L36 116 Q28 116 27 108 Z" fill="url(#rmGlass)"/>
+        <g clip-path="url(#rmCupClip)">
+          <g class="rm-level">
+            <path class="rm-wave1" d="${wave(54, 4)}" fill="url(#rmWater)" opacity=".5"/>
+            <path class="rm-wave2" d="${wave(58, 3)}" fill="url(#rmWater)"/>
+            <g fill="#fff" opacity=".85">${bubbles}</g>
+          </g>
+        </g>
+        <path d="M27 24 L32 104" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".75"/>
+        <path d="M71 26 L69 50" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>
+        <path d="M20 16 L80 16 L73 108 Q72 116 64 116 L36 116 Q28 116 27 108 Z" fill="none" stroke="#fff" stroke-width="1.6" opacity=".95"/>
+        <ellipse cx="50" cy="16" rx="30" ry="2.6" fill="none" stroke="#fff" stroke-width="1.4"/>
+      </svg>
+      <img class="rm-drop" src="art/fx2/drop.png" alt="">
+      <i class="rm-ripple"></i><i class="rm-ripple r2"></i>
+    </div>`;
+  }
+  function capsuleArt() {
+    return `<div class="rm-capsule"><i class="rm-cshadow"></i><img src="art/fx2/capsule.png" alt=""></div>`
+      + [0, 1, 2].map(i => `<img class="rm-tw t${i}" src="art/fx2/star_pink.png" alt="">`).join('');
+  }
+  // 按下完成時散開的星光（平常藏著）
+  function burst(kind) {
+    const star = kind === 'water' ? 'star_mint' : 'star_pink';
+    return '<div class="rm-burst">' + Array.from({ length: 6 }, (_, i) =>
+      `<img src="art/fx2/${star}.png" alt="" style="--a:${i * 60 + rand(-12, 12)}deg;--d:${rand(38, 56)}px">`).join('') + '</div>';
   }
   function checkReminders() {
     const tabbar = document.querySelector('.tabbar');
