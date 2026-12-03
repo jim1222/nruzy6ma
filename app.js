@@ -706,6 +706,8 @@ function renderOverview() {
   const empty = !state.companies.length ? '還沒有公司，到「管理」新增吧' : '這一類目前沒有公司，太棒了～';
 
   return `
+    <button class="report-entry aq-entry" data-action="open-aquarium"><img src="art/aq/ui/fishhead.webp" alt="">
+      <span><b>🐟 焙焙魚缸</b><small>跟電腦版同一缸魚，餵魚、抽魚都在這裡</small></span><span class="report-entry-go">›</span></button>
     <button class="report-entry" data-action="open-report"><img src="art/avatar.png" alt="">
       <span><b>📊 焙子月報</b><small>看看這個月的成績單</small></span><span class="report-entry-go">›</span></button>
     <button class="report-entry history-entry" data-action="open-history"><span class="history-entry-icon">📜</span>
@@ -3291,6 +3293,7 @@ function renderHistory() {
     </section>`;
 }
 
+actions['open-aquarium'] = () => { if (window.openAquarium) window.openAquarium(); };
 actions['open-history'] = () => {
   if (ui.tab !== 'history') ui.history.from = ui.tab;
   ui.tab = 'history';

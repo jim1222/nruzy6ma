@@ -1,0 +1,305 @@
+{
+ "note": "ChatGPT 設計的 60 種一般魚（2026-12-03）。圖在 fish/<id>_b.png（幼魚）、<id>_a.png（成魚）",
+ "fish": [
+  {
+   "id": "L01",
+   "name": "黃金錦鯉",
+   "rarity": "legendary"
+  },
+  {
+   "id": "L02",
+   "name": "極光獨角鯨",
+   "rarity": "legendary"
+  },
+  {
+   "id": "L03",
+   "name": "琉璃鳳凰魚",
+   "rarity": "legendary"
+  },
+  {
+   "id": "L04",
+   "name": "銀河幻龍魚",
+   "rarity": "legendary"
+  },
+  {
+   "id": "E01",
+   "name": "櫻花蝦魚",
+   "rarity": "epic"
+  },
+  {
+   "id": "E02",
+   "name": "棉花糖魟魚",
+   "rarity": "epic"
+  },
+  {
+   "id": "E03",
+   "name": "珍珠仙女魚",
+   "rarity": "epic"
+  },
+  {
+   "id": "E04",
+   "name": "冰晶雪狐魚",
+   "rarity": "epic"
+  },
+  {
+   "id": "E05",
+   "name": "翡翠森林魚",
+   "rarity": "epic"
+  },
+  {
+   "id": "E06",
+   "name": "夢蝶琉璃魚",
+   "rarity": "epic"
+  },
+  {
+   "id": "E07",
+   "name": "蜜桃海龍魚",
+   "rarity": "epic"
+  },
+  {
+   "id": "E08",
+   "name": "紫晶皇冠魚",
+   "rarity": "epic"
+  },
+  {
+   "id": "R01",
+   "name": "星星糖魚",
+   "rarity": "rare"
+  },
+  {
+   "id": "R02",
+   "name": "月光寶石魚",
+   "rarity": "rare"
+  },
+  {
+   "id": "R03",
+   "name": "草莓奶霜魚",
+   "rarity": "rare"
+  },
+  {
+   "id": "R04",
+   "name": "藍莓優格魚",
+   "rarity": "rare"
+  },
+  {
+   "id": "R05",
+   "name": "蜜柑果凍魚",
+   "rarity": "rare"
+  },
+  {
+   "id": "R06",
+   "name": "薄荷水晶魚",
+   "rarity": "rare"
+  },
+  {
+   "id": "R07",
+   "name": "玫瑰花瓣魚",
+   "rarity": "rare"
+  },
+  {
+   "id": "R08",
+   "name": "小雲朵魚",
+   "rarity": "rare"
+  },
+  {
+   "id": "R09",
+   "name": "彩糖玻璃魚",
+   "rarity": "rare"
+  },
+  {
+   "id": "R10",
+   "name": "抹茶糯米魚",
+   "rarity": "rare"
+  },
+  {
+   "id": "R11",
+   "name": "海鹽蘇打魚",
+   "rarity": "rare"
+  },
+  {
+   "id": "R12",
+   "name": "奶油向日葵魚",
+   "rarity": "rare"
+  },
+  {
+   "id": "R13",
+   "name": "晚霞羽翼魚",
+   "rarity": "rare"
+  },
+  {
+   "id": "R14",
+   "name": "紫藤花穗魚",
+   "rarity": "rare"
+  },
+  {
+   "id": "R15",
+   "name": "焦糖布丁魟魚",
+   "rarity": "rare"
+  },
+  {
+   "id": "R16",
+   "name": "銀鈴兔耳魚",
+   "rarity": "rare"
+  },
+  {
+   "id": "C01",
+   "name": "泡泡魚",
+   "rarity": "common"
+  },
+  {
+   "id": "C02",
+   "name": "彩虹小丑",
+   "rarity": "common"
+  },
+  {
+   "id": "C03",
+   "name": "奶泡金魚",
+   "rarity": "common"
+  },
+  {
+   "id": "C04",
+   "name": "蜜桃啵啵魚",
+   "rarity": "common"
+  },
+  {
+   "id": "C05",
+   "name": "檸檬豆豆魚",
+   "rarity": "common"
+  },
+  {
+   "id": "C06",
+   "name": "藍莓豆豆魚",
+   "rarity": "common"
+  },
+  {
+   "id": "C07",
+   "name": "小番茄魚",
+   "rarity": "common"
+  },
+  {
+   "id": "C08",
+   "name": "奶茶小鯰魚",
+   "rarity": "common"
+  },
+  {
+   "id": "C09",
+   "name": "芝麻糰子魚",
+   "rarity": "common"
+  },
+  {
+   "id": "C10",
+   "name": "香蕉彎彎魚",
+   "rarity": "common"
+  },
+  {
+   "id": "C11",
+   "name": "草莓點點魚",
+   "rarity": "common"
+  },
+  {
+   "id": "C12",
+   "name": "小橘瓣魚",
+   "rarity": "common"
+  },
+  {
+   "id": "C13",
+   "name": "葡萄噗噗魚",
+   "rarity": "common"
+  },
+  {
+   "id": "C14",
+   "name": "青蘋果魚",
+   "rarity": "common"
+  },
+  {
+   "id": "C15",
+   "name": "小西瓜魚",
+   "rarity": "common"
+  },
+  {
+   "id": "C16",
+   "name": "芒果布丁魚",
+   "rarity": "common"
+  },
+  {
+   "id": "C17",
+   "name": "奶油吐司魚",
+   "rarity": "common"
+  },
+  {
+   "id": "C18",
+   "name": "抹茶小龜魚",
+   "rarity": "common"
+  },
+  {
+   "id": "C19",
+   "name": "焦糖圓尾魚",
+   "rarity": "common"
+  },
+  {
+   "id": "C20",
+   "name": "小粉蝶魚",
+   "rarity": "common"
+  },
+  {
+   "id": "C21",
+   "name": "薄荷葉魚",
+   "rarity": "common"
+  },
+  {
+   "id": "C22",
+   "name": "小雪球魚",
+   "rarity": "common"
+  },
+  {
+   "id": "C23",
+   "name": "海苔飯糰魚",
+   "rarity": "common"
+  },
+  {
+   "id": "C24",
+   "name": "巧克力斑斑魚",
+   "rarity": "common"
+  },
+  {
+   "id": "C25",
+   "name": "小海星魚",
+   "rarity": "common"
+  },
+  {
+   "id": "C26",
+   "name": "粉嘟嘟海馬",
+   "rarity": "common"
+  },
+  {
+   "id": "C27",
+   "name": "水滴蝌蚪魚",
+   "rarity": "common"
+  },
+  {
+   "id": "C28",
+   "name": "蜂蜜條紋魚",
+   "rarity": "common"
+  },
+  {
+   "id": "C29",
+   "name": "小紫芋魚",
+   "rarity": "common"
+  },
+  {
+   "id": "C30",
+   "name": "珍珠貝貝魚",
+   "rarity": "common"
+  },
+  {
+   "id": "C31",
+   "name": "小豆芽魚",
+   "rarity": "common"
+  },
+  {
+   "id": "C32",
+   "name": "糯米小魟魚",
+   "rarity": "common"
+  }
+ ]
+}

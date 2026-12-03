@@ -1,0 +1,1362 @@
+{
+ "rarity": {
+  "C01": "common",
+  "R01": "rare",
+  "E01": "epic",
+  "L01": "legendary",
+  "Z_leo": "zodiac"
+ },
+ "cases": [
+  {
+   "name": "買魚卵：扣錢＋加魚＋圖鑑",
+   "state": {
+    "coins": 500,
+    "food": 30,
+    "spins": 3,
+    "fish": [],
+    "storage": [],
+    "dex": [],
+    "dex_shiny": [],
+    "awards": {},
+    "decor": [],
+    "decor_storage": [],
+    "prod_at": 1000000,
+    "prod_frac": 0.0,
+    "applied": []
+   },
+   "actions": [
+    {
+     "id": "a1",
+     "ops": [
+      [
+       "coins",
+       -100
+      ],
+      [
+       "addFish",
+       {
+        "uid": "u1",
+        "id": "R01",
+        "eaten": 0,
+        "full": 60.0,
+        "fed_at": 1000000,
+        "since_coin": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "coins": 400,
+    "fish": [
+     {
+      "uid": "u1",
+      "id": "R01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     }
+    ],
+    "dex": [
+     "R01"
+    ],
+    "applied": [
+     "a1"
+    ]
+   }
+  },
+  {
+   "name": "同一筆動作不會套兩次",
+   "state": {
+    "coins": 500,
+    "food": 30,
+    "spins": 3,
+    "fish": [],
+    "storage": [],
+    "dex": [],
+    "dex_shiny": [],
+    "awards": {},
+    "decor": [],
+    "decor_storage": [],
+    "prod_at": 1000000,
+    "prod_frac": 0.0,
+    "applied": []
+   },
+   "actions": [
+    {
+     "id": "a1",
+     "ops": [
+      [
+       "coins",
+       -100
+      ],
+      [
+       "addFish",
+       {
+        "uid": "u1",
+        "id": "C01",
+        "eaten": 0,
+        "full": 60.0,
+        "fed_at": 1000000,
+        "since_coin": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": "a1",
+     "ops": [
+      [
+       "coins",
+       -100
+      ],
+      [
+       "addFish",
+       {
+        "uid": "u1",
+        "id": "C01",
+        "eaten": 0,
+        "full": 60.0,
+        "fed_at": 1000000,
+        "since_coin": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "coins": 400,
+    "fish": [
+     {
+      "uid": "u1",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "異色進異色圖鑑",
+   "state": {
+    "coins": 500,
+    "food": 30,
+    "spins": 3,
+    "fish": [],
+    "storage": [],
+    "dex": [],
+    "dex_shiny": [],
+    "awards": {},
+    "decor": [],
+    "decor_storage": [],
+    "prod_at": 1000000,
+    "prod_frac": 0.0,
+    "applied": []
+   },
+   "actions": [
+    {
+     "id": "a1",
+     "ops": [
+      [
+       "addFish",
+       {
+        "uid": "u1",
+        "id": "E01",
+        "eaten": 0,
+        "full": 60.0,
+        "fed_at": 1000000,
+        "since_coin": 0,
+        "shiny": true
+       }
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "dex": [
+     "E01"
+    ],
+    "dex_shiny": [
+     "E01"
+    ]
+   }
+  },
+  {
+   "name": "魚缸滿了放倉庫",
+   "state": {
+    "coins": 500,
+    "food": 30,
+    "spins": 3,
+    "fish": [
+     {
+      "uid": "f0",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     },
+     {
+      "uid": "f1",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     },
+     {
+      "uid": "f2",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     },
+     {
+      "uid": "f3",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     },
+     {
+      "uid": "f4",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     },
+     {
+      "uid": "f5",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     },
+     {
+      "uid": "f6",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     },
+     {
+      "uid": "f7",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     },
+     {
+      "uid": "f8",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     },
+     {
+      "uid": "f9",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     },
+     {
+      "uid": "f10",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     },
+     {
+      "uid": "f11",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     }
+    ],
+    "storage": [],
+    "dex": [],
+    "dex_shiny": [],
+    "awards": {},
+    "decor": [],
+    "decor_storage": [],
+    "prod_at": 1000000,
+    "prod_frac": 0.0,
+    "applied": []
+   },
+   "actions": [
+    {
+     "id": "a1",
+     "ops": [
+      [
+       "addFish",
+       {
+        "uid": "u1",
+        "id": "C01",
+        "eaten": 0,
+        "full": 60.0,
+        "fed_at": 1000000,
+        "since_coin": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "storage": [
+     {
+      "uid": "u1",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "錢不會變負的",
+   "state": {
+    "coins": 50,
+    "food": 30,
+    "spins": 3,
+    "fish": [],
+    "storage": [],
+    "dex": [],
+    "dex_shiny": [],
+    "awards": {},
+    "decor": [],
+    "decor_storage": [],
+    "prod_at": 1000000,
+    "prod_frac": 0.0,
+    "applied": []
+   },
+   "actions": [
+    {
+     "id": "a1",
+     "ops": [
+      [
+       "coins",
+       -300
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "coins": 0
+   }
+  },
+  {
+   "name": "賣魚：魚還在才拿錢",
+   "state": {
+    "coins": 500,
+    "food": 30,
+    "spins": 3,
+    "fish": [
+     {
+      "uid": "u1",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     }
+    ],
+    "storage": [],
+    "dex": [],
+    "dex_shiny": [],
+    "awards": {},
+    "decor": [],
+    "decor_storage": [],
+    "prod_at": 1000000,
+    "prod_frac": 0.0,
+    "applied": []
+   },
+   "actions": [
+    {
+     "id": "a1",
+     "ops": [
+      [
+       "sell",
+       "u1",
+       60
+      ]
+     ]
+    },
+    {
+     "id": "a2",
+     "ops": [
+      [
+       "sell",
+       "u1",
+       60
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "coins": 560,
+    "fish": []
+   }
+  },
+  {
+   "name": "吃飼料：更新魚的欄位",
+   "state": {
+    "coins": 500,
+    "food": 5,
+    "spins": 3,
+    "fish": [
+     {
+      "uid": "u1",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     }
+    ],
+    "storage": [],
+    "dex": [],
+    "dex_shiny": [],
+    "awards": {},
+    "decor": [],
+    "decor_storage": [],
+    "prod_at": 1000000,
+    "prod_frac": 0.0,
+    "applied": []
+   },
+   "actions": [
+    {
+     "id": "a1",
+     "ops": [
+      [
+       "food",
+       -1
+      ],
+      [
+       "setFish",
+       "u1",
+       {
+        "eaten": 1,
+        "full": 70.0,
+        "fed_at": 1000100,
+        "since_coin": 1
+       }
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "food": 4,
+    "fish": [
+     {
+      "uid": "u1",
+      "id": "C01",
+      "eaten": 1,
+      "full": 70.0,
+      "fed_at": 1000100,
+      "since_coin": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "放倉庫、拿出來",
+   "state": {
+    "coins": 500,
+    "food": 30,
+    "spins": 3,
+    "fish": [
+     {
+      "uid": "u1",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     }
+    ],
+    "storage": [],
+    "dex": [],
+    "dex_shiny": [],
+    "awards": {},
+    "decor": [],
+    "decor_storage": [],
+    "prod_at": 1000000,
+    "prod_frac": 0.0,
+    "applied": []
+   },
+   "actions": [
+    {
+     "id": "a1",
+     "ops": [
+      [
+       "move",
+       "u1",
+       "storage",
+       {
+        "full": 50.0
+       }
+      ]
+     ]
+    },
+    {
+     "id": "a2",
+     "ops": [
+      [
+       "move",
+       "u1",
+       "fish",
+       {
+        "fed_at": 1000500
+       }
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "fish": [
+     {
+      "uid": "u1",
+      "id": "C01",
+      "eaten": 0,
+      "full": 50.0,
+      "fed_at": 1000500,
+      "since_coin": 0
+     }
+    ],
+    "storage": []
+   }
+  },
+  {
+   "name": "魚缸滿了不能從倉庫拿出來",
+   "state": {
+    "coins": 500,
+    "food": 30,
+    "spins": 3,
+    "fish": [
+     {
+      "uid": "f0",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     },
+     {
+      "uid": "f1",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     },
+     {
+      "uid": "f2",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     },
+     {
+      "uid": "f3",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     },
+     {
+      "uid": "f4",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     },
+     {
+      "uid": "f5",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     },
+     {
+      "uid": "f6",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     },
+     {
+      "uid": "f7",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     },
+     {
+      "uid": "f8",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     },
+     {
+      "uid": "f9",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     },
+     {
+      "uid": "f10",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     },
+     {
+      "uid": "f11",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     }
+    ],
+    "storage": [
+     {
+      "uid": "u1",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     }
+    ],
+    "dex": [],
+    "dex_shiny": [],
+    "awards": {},
+    "decor": [],
+    "decor_storage": [],
+    "prod_at": 1000000,
+    "prod_frac": 0.0,
+    "applied": []
+   },
+   "actions": [
+    {
+     "id": "a1",
+     "ops": [
+      [
+       "move",
+       "u1",
+       "fish",
+       {}
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "storage": [
+     {
+      "uid": "u1",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "掛機收入：一隻普通幼魚 2 小時",
+   "state": {
+    "coins": 500,
+    "food": 30,
+    "spins": 3,
+    "fish": [
+     {
+      "uid": "u1",
+      "id": "C01",
+      "eaten": 0,
+      "full": 100.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     }
+    ],
+    "storage": [],
+    "dex": [],
+    "dex_shiny": [],
+    "awards": {},
+    "decor": [],
+    "decor_storage": [],
+    "prod_at": 1000000,
+    "prod_frac": 0.0,
+    "applied": []
+   },
+   "actions": [
+    {
+     "id": "a1",
+     "ops": [
+      [
+       "produce",
+       1007200
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "coins": 510,
+    "prod_at": 1007200,
+    "prod_frac": 0.0
+   }
+  },
+  {
+   "name": "掛機收入：餓扁就不產",
+   "state": {
+    "coins": 500,
+    "food": 30,
+    "spins": 3,
+    "fish": [
+     {
+      "uid": "u1",
+      "id": "C01",
+      "eaten": 0,
+      "full": 12.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     }
+    ],
+    "storage": [],
+    "dex": [],
+    "dex_shiny": [],
+    "awards": {},
+    "decor": [],
+    "decor_storage": [],
+    "prod_at": 1000000,
+    "prod_frac": 0.0,
+    "applied": []
+   },
+   "actions": [
+    {
+     "id": "a1",
+     "ops": [
+      [
+       "produce",
+       1010800
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "coins": 505,
+    "prod_frac": 0.0
+   }
+  },
+  {
+   "name": "掛機收入：異色傳說成魚 3 倍、1.5 倍",
+   "state": {
+    "coins": 500,
+    "food": 30,
+    "spins": 3,
+    "fish": [
+     {
+      "uid": "u1",
+      "id": "L01",
+      "eaten": 30,
+      "full": 100.0,
+      "fed_at": 1000000,
+      "since_coin": 0,
+      "shiny": true
+     }
+    ],
+    "storage": [],
+    "dex": [],
+    "dex_shiny": [],
+    "awards": {},
+    "decor": [],
+    "decor_storage": [],
+    "prod_at": 1000000,
+    "prod_frac": 0.0,
+    "applied": []
+   },
+   "actions": [
+    {
+     "id": "a1",
+     "ops": [
+      [
+       "produce",
+       1003600
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "coins": 612
+   }
+  },
+  {
+   "name": "掛機收入：最多算 8 小時",
+   "state": {
+    "coins": 500,
+    "food": 30,
+    "spins": 3,
+    "fish": [
+     {
+      "uid": "u1",
+      "id": "C01",
+      "eaten": 0,
+      "full": 100.0,
+      "fed_at": 1072000,
+      "since_coin": 0
+     }
+    ],
+    "storage": [],
+    "dex": [],
+    "dex_shiny": [],
+    "awards": {},
+    "decor": [],
+    "decor_storage": [],
+    "prod_at": 1000000,
+    "prod_frac": 0.0,
+    "applied": []
+   },
+   "actions": [
+    {
+     "id": "a1",
+     "ops": [
+      [
+       "produce",
+       1108000
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "coins": 531,
+    "prod_at": 1108000
+   }
+  },
+  {
+   "name": "掛機收入：另一台算過的時段不重算",
+   "state": {
+    "coins": 500,
+    "food": 30,
+    "spins": 3,
+    "fish": [
+     {
+      "uid": "u1",
+      "id": "C01",
+      "eaten": 0,
+      "full": 100.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     }
+    ],
+    "storage": [],
+    "dex": [],
+    "dex_shiny": [],
+    "awards": {},
+    "decor": [],
+    "decor_storage": [],
+    "prod_at": 1000000,
+    "prod_frac": 0.0,
+    "applied": []
+   },
+   "actions": [
+    {
+     "id": "a1",
+     "ops": [
+      [
+       "produce",
+       1007200
+      ]
+     ]
+    },
+    {
+     "id": "a2",
+     "ops": [
+      [
+       "produce",
+       1003600
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "coins": 510,
+    "prod_at": 1007200
+   }
+  },
+  {
+   "name": "每日禮物一天一次",
+   "state": {
+    "coins": 500,
+    "food": 30,
+    "spins": 3,
+    "fish": [],
+    "storage": [],
+    "dex": [],
+    "dex_shiny": [],
+    "awards": {},
+    "decor": [],
+    "decor_storage": [],
+    "prod_at": 1000000,
+    "prod_frac": 0.0,
+    "applied": []
+   },
+   "actions": [
+    {
+     "id": "a1",
+     "ops": [
+      [
+       "daily",
+       "2026-12-04",
+       300
+      ]
+     ]
+    },
+    {
+     "id": "a2",
+     "ops": [
+      [
+       "daily",
+       "2026-12-04",
+       300
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "coins": 800,
+    "daily": "2026-12-04"
+   }
+  },
+  {
+   "name": "星座魚每個月只送一次",
+   "state": {
+    "coins": 500,
+    "food": 30,
+    "spins": 3,
+    "fish": [],
+    "storage": [],
+    "dex": [],
+    "dex_shiny": [],
+    "awards": {},
+    "decor": [],
+    "decor_storage": [],
+    "prod_at": 1000000,
+    "prod_frac": 0.0,
+    "applied": []
+   },
+   "actions": [
+    {
+     "id": "a1",
+     "ops": [
+      [
+       "award",
+       "month-2026-11",
+       {
+        "uid": "z1",
+        "id": "Z_leo",
+        "eaten": 0,
+        "full": 60.0,
+        "fed_at": 1000000,
+        "since_coin": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": "a2",
+     "ops": [
+      [
+       "award",
+       "month-2026-11",
+       {
+        "uid": "z2",
+        "id": "Z_leo",
+        "eaten": 0,
+        "full": 60.0,
+        "fed_at": 1000000,
+        "since_coin": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "fish": [
+     {
+      "uid": "z1",
+      "id": "Z_leo",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     }
+    ],
+    "awards": {
+     "month-2026-11": "Z_leo"
+    }
+   }
+  },
+  {
+   "name": "兌換碼只能用一次",
+   "state": {
+    "coins": 500,
+    "food": 30,
+    "spins": 3,
+    "fish": [],
+    "storage": [],
+    "dex": [],
+    "dex_shiny": [],
+    "awards": {},
+    "decor": [],
+    "decor_storage": [],
+    "prod_at": 1000000,
+    "prod_frac": 0.0,
+    "applied": []
+   },
+   "actions": [
+    {
+     "id": "a1",
+     "ops": [
+      [
+       "redeem",
+       "ABCD",
+       1000,
+       {
+        "n": 1000
+       }
+      ]
+     ]
+    },
+    {
+     "id": "a2",
+     "ops": [
+      [
+       "redeem",
+       "ABCD",
+       1000,
+       {
+        "n": 1000
+       }
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "coins": 1500,
+    "redeemed": [
+     "ABCD"
+    ],
+    "redeem_log": [
+     {
+      "n": 1000
+     }
+    ]
+   }
+  },
+  {
+   "name": "裝飾整組換",
+   "state": {
+    "coins": 500,
+    "food": 30,
+    "spins": 3,
+    "fish": [],
+    "storage": [],
+    "dex": [],
+    "dex_shiny": [],
+    "awards": {},
+    "decor": [
+     {
+      "id": "rock1",
+      "x": 0.1
+     }
+    ],
+    "decor_storage": [],
+    "prod_at": 1000000,
+    "prod_frac": 0.0,
+    "applied": []
+   },
+   "actions": [
+    {
+     "id": "a1",
+     "ops": [
+      [
+       "coins",
+       -40
+      ],
+      [
+       "decor",
+       [
+        {
+         "id": "rock1",
+         "x": 0.3
+        },
+        {
+         "id": "plant1",
+         "x": 0.5
+        }
+       ],
+       [
+        {
+         "id": "cave"
+        }
+       ]
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "coins": 460,
+    "decor": [
+     {
+      "id": "rock1",
+      "x": 0.3
+     },
+     {
+      "id": "plant1",
+      "x": 0.5
+     }
+    ],
+    "decor_storage": [
+     {
+      "id": "cave"
+     }
+    ]
+   }
+  },
+  {
+   "name": "轉盤：次數、轉盤排列",
+   "state": {
+    "coins": 500,
+    "food": 30,
+    "spins": 3,
+    "fish": [],
+    "storage": [],
+    "dex": [],
+    "dex_shiny": [],
+    "awards": {},
+    "decor": [],
+    "decor_storage": [],
+    "prod_at": 1000000,
+    "prod_frac": 0.0,
+    "applied": []
+   },
+   "actions": [
+    {
+     "id": "a1",
+     "ops": [
+      [
+       "spins",
+       -1
+      ],
+      [
+       "set",
+       "wheel",
+       [
+        {
+         "tier": "common",
+         "w": 12
+        }
+       ]
+      ],
+      [
+       "addFish",
+       {
+        "uid": "u1",
+        "id": "C01",
+        "eaten": 0,
+        "full": 60.0,
+        "fed_at": 1000000,
+        "since_coin": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "spins": 2,
+    "wheel": [
+     {
+      "tier": "common",
+      "w": 12
+     }
+    ],
+    "fish": [
+     {
+      "uid": "u1",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "重放：另一台賣掉了，這台再餵那隻沒事",
+   "state": {
+    "coins": 560,
+    "food": 30,
+    "spins": 3,
+    "fish": [],
+    "storage": [],
+    "dex": [],
+    "dex_shiny": [],
+    "awards": {},
+    "decor": [],
+    "decor_storage": [],
+    "prod_at": 1000000,
+    "prod_frac": 0.0,
+    "applied": [
+     "p1"
+    ]
+   },
+   "actions": [
+    {
+     "id": "m1",
+     "ops": [
+      [
+       "food",
+       -1
+      ],
+      [
+       "setFish",
+       "u1",
+       {
+        "eaten": 1
+       }
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "coins": 560,
+    "food": 29,
+    "fish": []
+   }
+  },
+  {
+   "name": "重放：兩台都買魚卵，兩隻都在、錢扣兩次",
+   "state": {
+    "coins": 400,
+    "food": 30,
+    "spins": 3,
+    "fish": [
+     {
+      "uid": "u1",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     }
+    ],
+    "storage": [],
+    "dex": [
+     "C01"
+    ],
+    "dex_shiny": [],
+    "awards": {},
+    "decor": [],
+    "decor_storage": [],
+    "prod_at": 1000000,
+    "prod_frac": 0.0,
+    "applied": [
+     "p1"
+    ]
+   },
+   "actions": [
+    {
+     "id": "p1",
+     "ops": [
+      [
+       "coins",
+       -100
+      ],
+      [
+       "addFish",
+       {
+        "uid": "u1",
+        "id": "C01",
+        "eaten": 0,
+        "full": 60.0,
+        "fed_at": 1000000,
+        "since_coin": 0
+       }
+      ]
+     ]
+    },
+    {
+     "id": "m1",
+     "ops": [
+      [
+       "coins",
+       -100
+      ],
+      [
+       "addFish",
+       {
+        "uid": "u2",
+        "id": "R01",
+        "eaten": 0,
+        "full": 60.0,
+        "fed_at": 1000000,
+        "since_coin": 0
+       }
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "coins": 300,
+    "fish": [
+     {
+      "uid": "u1",
+      "id": "C01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     },
+     {
+      "uid": "u2",
+      "id": "R01",
+      "eaten": 0,
+      "full": 60.0,
+      "fed_at": 1000000,
+      "since_coin": 0
+     }
+    ]
+   }
+  }
+ ]
+}
