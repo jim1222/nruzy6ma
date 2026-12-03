@@ -1071,5 +1071,5 @@ body[data-holiday]:not([data-holiday=""]) .island { --isl-a: var(--pink); }
 /* 跟電腦版一樣：喝水小張跳右上角、不擋畫面（沒有暗底、背後照常能點）；吃藥大張在正中間 */
 .rm-overlay.rm-water { align-items: flex-start; justify-content: flex-end; padding: calc(env(safe-area-inset-top, 0px) + 12px) 12px 0;
   background: transparent; pointer-events: none; }
-.rm-overlay.rm-water .rm-card { pointer-events: auto; zoom: .72; }
-.rm-overlay.rm-medicine .rm-card { zoom: 1.12; max-width: min(330px, calc((100vw - 24px) / 1.12)); }
+.rm-overlay.rm-water .rm-card { pointer-events: auto; scale: .72; transform-origin: top right; flex: none; width: 330px; }
+.rm-overlay.rm-medicine .rm-card { scale: 1.12; max-width: min(330px, calc((100vw - 24px) / 1.12)); }
