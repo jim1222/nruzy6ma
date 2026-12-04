@@ -37,6 +37,11 @@
   const HUNGRY = 15;
 
   const now = () => Date.now() / 1000;
+  // 點裝飾的反應（跟電腦版一樣）：水草珊瑚搖、石頭冒泡、海星翻跟斗、石洞發光、貝殼寶箱掉棉花糖
+  const DECOR_ACT = { plant1: 'sway', plant2: 'sway', plant3: 'sway', plant4: 'sway', plant5: 'sway',
+    coral_pink: 'sway', coral_purple: 'sway', coral_orange: 'sway',
+    rock1: 'bubbles', rock2: 'bubbles', shell2: 'bubbles', starfish: 'jump', cave: 'glow', shell1: 'treasure', chest: 'treasure' };
+  const TREASURE = { shell1: [1, 600], chest: [3, 1200] };     // 掉幾顆、冷卻秒數
   const rand = (a, b) => a + Math.random() * (b - a);
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -392,7 +397,7 @@
   // ───────────────────────── 畫面 ─────────────────────────
   const View = {
     open: false, el: null, cv: null, g: null, W: 0, H: 0, dpr: 1, sandY: 0,
-    actors: {}, pellets: [], coins: [], bubbles: [], floats: [], last: 0, incomeAt: 0, eggs: [], held: new Set(),
+    actors: {}, pellets: [], coins: [], bubbles: [], floats: [], last: 0, incomeAt: 0, eggs: [], held: new Set(), dfx: {},
 
     async show() {
       if (!Tank.data) await Tank.init();
@@ -516,11 +521,74 @@
         const c = this.coins[i];
         if (Math.hypot(c.x - x, c.y - y) < 26) { this.pickCoin(i); return; }
       }
+      const hit = this.decorHit(x, y);
+      if (hit) { this.interact(hit); return; }
       if (y > this.sandY) return;
       if (!Tank.fish().length) { this.float(x, y, '還沒有魚喔，先去「魚魚」抽一隻', '#8A829A'); return; }
       if (!Tank.feed()) { this.float(x, y, '飼料吃完了，去商店買', '#C0504D'); return; }
       for (let i = 0; i < PELLETS_PER_FEED; i++) this.pellets.push({ x: x + rand(-14, 14), y: Math.max(8, y - 30) + rand(-6, 6), vy: rand(18, 26), life: 0 });
       this.hud();
+    },
+    // 裝飾在畫面上的位置（畫圖和點擊共用）
+    decorBox(d, i) {
+      const im = img('decor/' + d.id), info = DECOR[d.id];
+      if (!info || !ready(im)) return null;
+      const h = info[2] * (this.H * 0.62), w = h * im.naturalWidth / im.naturalHeight;
+      return { i, d, im, info, w, h, x: d.x * (this.W - w * 0.3) + w * 0.15, y: this.sandY + 6 };
+    },
+    decorHit(x, y) {
+      const list = Tank.data.decor;
+      for (let i = list.length - 1; i >= 0; i--) {
+        const b = this.decorBox(list[i], i);
+        if (b && Math.abs(x - b.x) < b.w / 2 && y > b.y - b.h && y < b.y) return b;
+      }
+      return null;
+    },
+    spark(x, y, color, n) { if (window.AqEvents) window.AqEvents.spark(x, y, color, n); },
+    interact(b) {
+      const act = DECOR_ACT[b.d.id] || 'bubbles', st = this.dfx[b.i] = this.dfx[b.i] || { ph: 0, boost: 0, anim: null };
+      const x = b.x, top = b.y - b.h, s = this.scale / 1.6;
+      if (act === 'sway') {
+        st.boost = 2.5;
+        for (let k = 0; k < 3; k++) this.bubbles.push({ x: x + rand(-0.3, 0.3) * b.w, y: top + b.h * 0.3, r: rand(2, 4), v: rand(20, 30), ph: rand(0, 6) });
+        this.scare(x, 80 * s);
+      } else if (act === 'bubbles') {
+        st.anim = { kind: 'wobble', t: 0, life: 0.6 };
+        for (let k = 0; k < 7; k++) setTimeout(() => this.bubbles.push({ x: x + rand(-5, 5) * s, y: top + 3, r: rand(2, 5), v: rand(22, 32), ph: rand(0, 6) }), k * 110);
+      } else if (act === 'jump') {
+        st.anim = { kind: 'jump', t: 0, life: 0.8 };
+        this.spark(x, top, '#FFE08A', 5);
+      } else if (act === 'glow') {
+        st.anim = { kind: 'glow', t: 0, life: 1.6 };
+        this.spark(x, top + b.h * 0.55, '#FFF0A8', 8);
+        this.lure(x, top + b.h * 0.5);
+      } else if (act === 'treasure') {
+        st.anim = { kind: 'wobble', t: 0, life: 0.7 };
+        const [n, cd] = TREASURE[b.d.id] || [1, 600];
+        const cds = Object.assign({}, Tank.data.decor_cd || {}), key = `${b.d.id}-${b.i}`;
+        const left = (cds[key] || 0) + cd - now();
+        if (left > 0) { this.float(x, top - 8, `空空的～${Math.ceil(left / 60)} 分鐘後再來`, '#8A829A'); return; }
+        cds[key] = now();
+        Tank.do([['set', 'decor_cd', cds]]);
+        this.spark(x, top + 6, '#FFD664', 8);
+        for (let k = 0; k < n; k++) this.coins.push({ x: x + (k - (n - 1) / 2) * 16 * s, y: top, v: 1, vy: 20, t: 0 });
+        this.float(x, top - 8, '找到棉花糖了！', '#E0679A');
+      }
+    },
+    scare(x, radius) {                // 附近的魚嚇一跳游開
+      for (const a of Object.values(this.actors)) {
+        if (Math.abs(a.x - x) >= radius) continue;
+        a.tx = Math.min(Math.max(a.x + (a.x >= x ? 100 : -100) * this.scale / 1.6, 20), this.W - 20);
+        a.ty = a.y; a.flee = 0.8; a.wait = 0;
+      }
+    },
+    lure(x, y) {                      // 石洞發光：最近兩隻魚游過來看
+      const near = Object.values(this.actors).sort((p, q) => Math.hypot(p.x - x, p.y - y) - Math.hypot(q.x - x, q.y - y));
+      for (const a of near.slice(0, 2)) {
+        a.tx = Math.min(Math.max(x + rand(-30, 30), 20), this.W - 20);
+        a.ty = Math.min(Math.max(y + rand(-12, 12), this.H * 0.1), this.sandY - 15);
+        a.wait = 0;
+      }
     },
     pickCoin(i) {
       const c = this.coins.splice(i, 1)[0];
@@ -573,7 +641,8 @@
         }
         if (a.tx !== null) {
           const dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy);
-          const sp = (target ? 95 : a.party ? 120 : 32) * a.speed * this.scale / 1.6;
+          if (a.flee > 0) a.flee -= dt;
+          const sp = (target ? 95 : a.party ? 120 : a.flee > 0 ? 130 : 32) * a.speed * this.scale / 1.6;
           if (d > 1) { a.x += dx / d * Math.min(d, sp * dt); a.y += dy / d * Math.min(d, sp * dt); }
           if (Math.abs(dx) > 3) a.facing = dx > 0 ? 1 : -1;
           if (target && d < w * 0.3) {
@@ -597,6 +666,12 @@
       this.bubbles = this.bubbles.filter((b) => b.y > -10);
       for (const fl of this.floats) { fl.t += dt; fl.y -= 18 * dt; }
       this.floats = this.floats.filter((fl) => fl.t < 1.6);
+      for (const k of Object.keys(this.dfx)) {                   // 裝飾的動畫
+        const st = this.dfx[k];
+        st.ph += dt * (1.3 + (st.boost > 0 ? 9 * Math.min(1, st.boost) : 0));
+        if (st.boost > 0) st.boost -= dt;
+        if (st.anim && (st.anim.t += dt) >= st.anim.life) st.anim = null;
+      }
       for (const e of this.eggs) e.t += dt;
       this.eggs = this.eggs.filter((e) => e.t < e.dur);
     },
@@ -622,15 +697,25 @@
       }
       g.restore();
       // 裝飾（底部對齊沙面）
-      for (const d of Tank.data.decor) {
-        const im = img('decor/' + d.id), info = DECOR[d.id];
-        if (!info || !ready(im)) continue;
-        const h = info[2] * (H * 0.62), w = h * im.naturalWidth / im.naturalHeight;
-        const x = d.x * (W - w * 0.3) + w * 0.15, y = this.sandY + 6;
-        g.save(); g.translate(x, y);
-        if (info[3]) g.transform(1, 0, Math.sin(T * 1.3 + d.x * 9) * 0.05, 1, 0, 0);
-        g.drawImage(im, -w / 2, -h, w, h); g.restore();
-      }
+      Tank.data.decor.forEach((d, i) => {
+        const b = this.decorBox(d, i);
+        if (!b) return;
+        const st = this.dfx[i], an = st && st.anim, k = an ? an.t / an.life : 0;
+        const { w, h } = b;
+        let y = b.y, rot = 0;
+        if (an && an.kind === 'wobble') rot = Math.sin(k * Math.PI * 4) * 0.16 * (1 - k);
+        if (an && an.kind === 'jump') { rot = -k * Math.PI * 2; y -= Math.sin(k * Math.PI) * 35 * this.scale / 1.6; }
+        if (an && an.kind === 'glow') {
+          const r = w * 0.6, gr = g.createRadialGradient(b.x, y - h * 0.45, 0, b.x, y - h * 0.45, r);
+          gr.addColorStop(0, `rgba(255,236,160,${0.75 * Math.sin(k * Math.PI)})`); gr.addColorStop(1, 'rgba(255,236,160,0)');
+          g.fillStyle = gr; g.beginPath(); g.arc(b.x, y - h * 0.45, r, 0, 6.29); g.fill();
+        }
+        g.save(); g.translate(b.x, y);
+        if (an && an.kind === 'jump') { g.translate(0, -h / 2); g.rotate(rot); g.translate(0, h / 2); } else if (rot) g.rotate(rot);
+        const ph = st ? st.ph : T * 1.3;
+        if (b.info[3]) g.transform(1, 0, Math.sin(ph + d.x * 9) * (st && st.boost > 0 ? 0.12 : 0.05), 1, 0, 0);
+        g.drawImage(b.im, -w / 2, -h, w, h); g.restore();
+      });
       // 泡泡
       g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1;
       for (const b of this.bubbles) { g.beginPath(); g.arc(b.x + Math.sin(T * 2 + b.ph) * 3, b.y, b.r, 0, 6.29); g.stroke(); }
